@@ -321,3 +321,6 @@ L["Guild leaderboard"] = "Clasificación de hermandad"
 L["A Guild tab ranks the guildmates who have the addon, and the chat tells you when one of them reaches a reward goal."] = "Una pestaña Hermandad clasifica a los miembros que tienen el addon, y el chat te avisa cuando uno alcanza una meta de recompensa."
 L["Book links in the chat"] = "Enlaces de libros en el chat"
 L["Shift-click a book with the chat box open: players with the addon get a link with its place on the map."] = "Mayús-clic en un libro con el chat abierto: los jugadores con el addon reciben un enlace a su lugar en el mapa."
+
+-- 2.4.5
+L["Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side."] = "Alt Dashboard Forever ahora tiene una pestaña Libros: todos los libros de la biblioteca de todos tus personajes, uno al lado del otro."

@@ -44,6 +44,7 @@ function ns.SaveCharacter()
   c.name = ns.PlayerFullName()
   c.realm = realm()
   c.class = class
+  c.guid = UnitGUID("player") -- lets Alt Dashboard Forever match its characters (keyed by GUID)
   c.level = UnitLevel("player")
   c.faction = UnitFactionGroup("player")
   c.updated = time()
@@ -53,7 +54,30 @@ function ns.SaveCharacter()
     if ns.IsDone(b) then c.books[b.key] = true end
   end
   if ns.RefreshAlts then ns.RefreshAlts() end
+  for _, fn in ipairs(BooksOnMapForever.callbacks) do pcall(fn) end
 end
+
+-- Public API: read by Alt Dashboard Forever (its "Books" tab) --------------
+BooksOnMapForever = {
+  callbacks = {},
+  -- the book list (key, name and places in the chosen language, icon, set, locs = { {mapID, x, y, place} })
+  GetBooks = function() return BOOKS end,
+  -- the account's characters: [key] = { name, realm, guid, class, level, faction, updated, books = { [bookKey] = true } }
+  GetCharacters = function() return ns.global and chars() or {} end,
+  -- the book list window, with one of its side tabs open ("alts", "history"...), or toggled
+  Open = function(tab)
+    if tab then ns.OpenTab(tab) else ns.ToggleOptions() end
+  end,
+  -- the world map at the book's first place
+  ShowOnMap = function(b)
+    local l = b and b.locs and b.locs[1]
+    if not l then return end
+    if not WorldMapFrame:IsShown() then ToggleWorldMap() end
+    WorldMapFrame:SetMapID(l[1])
+  end,
+  -- fn() is called each time a character's books are saved
+  RegisterCallback = function(fn) table.insert(BooksOnMapForever.callbacks, fn) end,
+}
 
 -- characters of this account, this one first, then by books found
 local function sortedChars()

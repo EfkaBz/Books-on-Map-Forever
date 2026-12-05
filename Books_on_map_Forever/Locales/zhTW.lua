@@ -321,3 +321,6 @@ L["Guild leaderboard"] = "公會排行榜"
 L["A Guild tab ranks the guildmates who have the addon, and the chat tells you when one of them reaches a reward goal."] = "公會分頁為使用插件的成員排名，有人達到獎勵階段時聊天會提醒你。"
 L["Book links in the chat"] = "聊天中的書籍連結"
 L["Shift-click a book with the chat box open: players with the addon get a link with its place on the map."] = "開啟聊天框時 Shift-點擊一本書：使用插件的玩家會收到指向其地圖位置的連結。"
+
+-- 2.4.5
+L["Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side."] = "Alt Dashboard Forever 新增書籍分頁：並排查看你所有角色的圖書館書籍。"

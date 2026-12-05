@@ -18,6 +18,9 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
+  { "INV_Misc_Book_09", "Alt Dashboard Forever",
+    "Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side.",
+    "ring" },
   { "INV_Misc_PocketWatch_01", "History tab",
     "A new tab next to the book list: the date each book was collected, your play sessions and your progress curve.",
     "gold" },

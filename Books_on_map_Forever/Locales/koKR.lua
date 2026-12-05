@@ -321,3 +321,6 @@ L["Guild leaderboard"] = "길드 순위"
 L["A Guild tab ranks the guildmates who have the addon, and the chat tells you when one of them reaches a reward goal."] = "길드 탭에서 애드온을 사용하는 길드원 순위를 보여 주고, 누군가 보상 단계에 도달하면 채팅으로 알려 줍니다."
 L["Book links in the chat"] = "채팅의 책 링크"
 L["Shift-click a book with the chat box open: players with the addon get a link with its place on the map."] = "채팅창을 연 상태로 책을 Shift-클릭: 애드온 사용자는 지도 위치 링크를 받습니다."
+
+-- 2.4.5
+L["Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side."] = "Alt Dashboard Forever에 책 탭이 추가되었습니다: 모든 캐릭터의 도서관 책을 나란히 볼 수 있습니다."
