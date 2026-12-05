@@ -244,6 +244,7 @@ local function createRow(parent, b, y, width)
   row.where:SetText(l and ("%s  |cff56647d%.1f, %.1f|r"):format(l[4], l[2], l[3]) or L["location unknown"])
 
   row:SetScript("OnClick", function(self, button)
+    if button == "LeftButton" and ns.TryInsertBookLink(b) then return end
     if button == "RightButton" then
       ns.Waypoint(l, b.name)
     elseif l then
@@ -517,6 +518,9 @@ local function create()
 
   ns.CreateRewardsTab(f)
   ns.CreateGroupTab(f)
+  ns.CreateHistoryTab(f)
+  ns.CreateAltsTab(f)
+  ns.CreateGuildTab(f)
 
   f:HookScript("OnShow", ns.RefreshOptions)
   f:Hide()
@@ -579,6 +583,15 @@ end
 registerSettings()
 
 -- opens the addon on its rewards tab
+-- the book list with one of its side tabs open ("history", "alts", "guild"...)
+function ns.OpenTab(id)
+  ns.OpenSideTab(id)
+  frame = frame or create()
+  if not frame:IsShown() then frame:Show() end
+end
+
+function ns.OpenHistory() ns.OpenTab("history") end
+
 function ns.OpenRewards()
   ns.OpenSideTab("rewards")
   frame = frame or create()

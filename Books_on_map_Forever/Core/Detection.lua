@@ -71,6 +71,7 @@ end
 
 -- Item tooltips: "Library book - collected / missing (set)" -----------------
 local bookByItem = {}
+ns.bookByItem = bookByItem -- (also read by Baganator.lua)
 
 local function addBookLine(tt, link)
   local b = link and bookByItem[tonumber(link:match("item:(%d+)"))]

@@ -174,6 +174,7 @@ function ns.InitGroup()
       ns.SendGroupState()
     else
       local n, bits, version = msg:match("^S(%d+):([01]+):?(.*)$")
+      if n then ns.OnPeerVersion(version, sender) end
       if n and tonumber(n) == #BOOKS and #bits == #BOOKS then
         version = version ~= "" and version or nil
         if members[name] ~= bits or others[name] or versions[name] ~= version then

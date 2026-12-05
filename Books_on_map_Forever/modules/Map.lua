@@ -174,6 +174,7 @@ local function acquirePin(canvas)
       if self.step then GameTooltip:AddLine(L["Route step %d"]:format(self.step), 0.4, 0.8, 1) end
       GameTooltip:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
       ns.AddGroupTooltip(self.book)
+      ns.AddAltsTooltip(self.book)
       GameTooltip:AddLine(L["Shift-click: mark as collected"], 0.5, 1, 0.5)
       local hint = ns.WaypointHint()
       if hint then GameTooltip:AddLine(hint, 0.5, 1, 0.5) end
@@ -183,6 +184,8 @@ local function acquirePin(canvas)
     p:SetScript("OnClick", function(self, button)
       if button == "RightButton" then
         ns.Waypoint(self.loc, self.book.name)
+      elseif ns.TryInsertBookLink(self.book) then
+        -- (chat box open: the book went in it)
       elseif IsShiftKeyDown() then
         GameTooltip:Hide()
         ns.SetDone(self.book, true)

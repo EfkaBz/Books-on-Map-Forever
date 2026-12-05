@@ -36,6 +36,7 @@ local function iconTooltip(self)
 end
 
 local function iconClick(self)
+  if ns.TryInsertBookLink(self.book) then return end
   local l = self.book.locs[1]
   if not l then return end
   if not WorldMapFrame:IsShown() then ToggleWorldMap() end

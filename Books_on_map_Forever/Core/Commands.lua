@@ -31,8 +31,10 @@ local function share(rest)
     local line = L["Missing:"]
     for _, b in ipairs(BOOKS) do
       if not ns.IsDone(b) then
-        if #line + #b.name + 2 > 250 then SendChatMessage((line:gsub(",$", "")), channel); line = "" end
-        line = line .. (line == "" and "" or " ") .. b.name .. ","
+        -- "[name]": a link for the players who have the addon
+        local text = ns.BookChatText(b)
+        if #line + #text + 2 > 250 then SendChatMessage((line:gsub(",$", "")), channel); line = "" end
+        line = line .. (line == "" and "" or " ") .. text .. ","
       end
     end
     SendChatMessage((line:gsub(",$", "")), channel)
@@ -63,6 +65,12 @@ SlashCmdList.BOOKSONMAP = function(msg)
     ns.RecalcRoute()
   elseif cmd == "welcome" or cmd == "bvn" then
     ns.ShowWelcome()
+  elseif cmd == "new" or cmd == "news" then
+    ns.ShowWhatsNew()
+  elseif cmd == "history" or cmd == "alts" or cmd == "guild" or cmd == "rewards" or cmd == "group" then
+    ns.OpenTab(cmd)
+  elseif cmd == "version" then
+    ns.VersionCommand(rest)
   elseif cmd == "bug" then
     ns.ReportBug()
   elseif cmd == "test" then
@@ -83,6 +91,6 @@ SlashCmdList.BOOKSONMAP = function(msg)
   elseif cmd == "" then
     ns.ToggleOptions()
   else
-    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | bug | reset | ids"])
+    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | new | history | alts | guild | version [on|off] | bug | reset | ids"])
   end
 end

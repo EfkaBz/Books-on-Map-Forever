@@ -61,11 +61,15 @@ function ns.Refresh()
   ns.RefreshRoute()
   ns.RefreshBroker()
   ns.RefreshMapButton()
+  ns.RefreshHistory()
+  ns.RefreshAlts()
+  ns.RefreshGuild()
 end
 
 function ns.SetDone(b, value, silent)
   if (ns.db.collected[b.key] or false) == value then return end
   ns.db.collected[b.key] = value or nil
+  ns.RecordHistory(b, value, silent)
   if not silent then
     print(ns.PREFIX .. ("%s %s (%d/%d)"):format(b.name,
       value and L["|cff00ff00collected|r"] or L["|cffff5555shown on map again|r"], ns.CountDone(), #BOOKS))
@@ -73,12 +77,16 @@ function ns.SetDone(b, value, silent)
   end
   ns.Refresh()
   ns.SendGroupState()
+  ns.SaveCharacter()
+  ns.SendGuildProgress()
 end
 
 function ns.SetAll(collected)
   for _, b in ipairs(BOOKS) do ns.db.collected[b.key] = collected or nil end
   ns.Refresh()
   ns.SendGroupState()
+  ns.SaveCharacter()
+  ns.SendGuildProgress()
 end
 
 -- Startup ----------------------------------------------------------------
@@ -104,9 +112,15 @@ f:SetScript("OnEvent", function(_, event, arg1)
     ns.InitMinimapButton() -- (after the broker: it's the button's data object)
     ns.InitMinimapPins()
     ns.InitNearby()
+    ns.InitHistory() -- (before the detection: a book found at login gets its date)
     ns.InitDetection()
+    ns.InitAlts() -- (after the detection: this character's books are all known)
+    ns.InitGuild()
+    ns.InitChatLinks()
     ns.InitRoute()
     ns.InitGroup()
     ns.InitWelcome()
+    ns.InitWhatsNew()
+    ns.InitVersion()
   end
 end)
