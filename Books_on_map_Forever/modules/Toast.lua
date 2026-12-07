@@ -32,7 +32,7 @@ local function create()
   f:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   S.Shadow(f, 14, 0.55)
   S.Rounded(f, 12)
-  S.EdgeGlow(f, 48, 0.14)
+  S.EdgeGlow(f, 30, 0.16)
 
   -- colored wash from the left, fading out toward the middle
   f.wash = f:CreateTexture(nil, "BACKGROUND", nil, -4)

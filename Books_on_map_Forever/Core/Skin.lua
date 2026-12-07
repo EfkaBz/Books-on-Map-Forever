@@ -496,6 +496,9 @@ end
 function S.EdgeGlow(f, depth, alpha)
   if S.FOREVER then return end -- not on the game's frames
   depth, alpha = depth or 48, alpha or 0.24
+  -- the corners of a deep glow overlap on a small frame (edges with a negative size: light slabs)
+  local w, h = f:GetSize()
+  if w and h and w > 0 and h > 0 then depth = math.min(depth, math.floor(math.min(w, h) / 2) - 2) end
   local pieces = slice9(f, MEDIA .. "RoundGlow", 128, 48, depth, "BACKGROUND", -5)
   for _, t in pairs(pieces) do t:SetVertexColor(0.24, 0.55, 1, alpha) end
 

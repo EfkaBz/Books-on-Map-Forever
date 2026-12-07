@@ -10,7 +10,7 @@ local BOOKS = ns.BOOKS
 
 local PANEL_W, PANEL_H = 300, 560
 local ICON, GAP = 24, 3
-local HEADER_H = 26
+local HEADER_H = 34
 local BLOCK_GAP = 12
 local ALT_DASHBOARD = "AltDashboard_Forever"
 
@@ -186,12 +186,14 @@ local function createBlock(parent, width)
   blk.accent:SetPoint("TOPLEFT"); blk.accent:SetPoint("BOTTOMLEFT"); blk.accent:SetWidth(2)
 
   blk.name = S.Text(head, 13)
-  blk.name:SetPoint("TOPLEFT", 10, -4)
+  blk.name:SetPoint("TOPLEFT", 14, -5)
   blk.name:SetWordWrap(false)
+  blk.name:SetPoint("RIGHT", head, "RIGHT", -64, 0)
+  blk.name:SetJustifyH("LEFT")
   blk.level = S.Text(head, 10, "muted")
-  blk.level:SetPoint("TOPLEFT", blk.name, "BOTTOMLEFT", 0, -1)
+  blk.level:SetPoint("TOPLEFT", blk.name, "BOTTOMLEFT", 0, -2)
   blk.count = S.Text(head, 11, "muted")
-  blk.count:SetPoint("RIGHT", -8, 0)
+  blk.count:SetPoint("TOPRIGHT", -14, -7)
 
   -- thin bar of the character's progress under the header
   blk.track = blk:CreateTexture(nil, "BACKGROUND")
@@ -203,13 +205,13 @@ local function createBlock(parent, width)
   blk.fill:SetPoint("TOPLEFT", blk.track)
   blk.fill:SetHeight(2)
 
-  local perRow = math.floor((width + GAP) / (ICON + GAP))
+  local perRow = math.floor((width - 6 + GAP) / (ICON + GAP))
   blk.icons = {}
   for i, b in ipairs(BOOKS) do
     local btn = CreateFrame("Button", nil, blk)
     btn:SetSize(ICON, ICON)
     local row, col = math.floor((i - 1) / perRow), (i - 1) % perRow
-    btn:SetPoint("TOPLEFT", col * (ICON + GAP), -(HEADER_H + 8 + row * (ICON + GAP)))
+    btn:SetPoint("TOPLEFT", 6 + col * (ICON + GAP), -(HEADER_H + 8 + row * (ICON + GAP)))
     btn.tex = btn:CreateTexture(nil, "ARTWORK")
     btn.tex:SetAllPoints()
     btn.tex:SetTexture("Interface\\Icons\\" .. (b.icon or "INV_Misc_Book_09"))
@@ -275,7 +277,7 @@ function ns.RefreshAlts()
 
   local content, y = panel.content, 0
   for i, e in ipairs(list) do
-    local blk = blocks[i] or createBlock(content, content:GetWidth())
+    local blk = blocks[i] or createBlock(content, content:GetWidth() - 6)
     blocks[i] = blk
     blk:ClearAllPoints()
     blk:SetPoint("TOPLEFT", 0, -y)
