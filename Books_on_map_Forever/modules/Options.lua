@@ -230,16 +230,38 @@ local function createRow(parent, b, y, width)
   end)
   row.check:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
+  local l = b.locs[1]
+
+  -- waypoint button: the right-click of the row, reachable with one plain click (gamepad)
+  row.go = CreateFrame("Button", nil, row)
+  row.go:SetSize(18, 18)
+  row.go:SetPoint("RIGHT", row.check, "LEFT", -8, 0)
+  row.go.icon = S.Icon(row.go, 18)
+  row.go.icon:SetAllPoints()
+  row.go.icon.tex:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+  row.go.icon:EnableMouse(false)
+  row.go.icon:SetAlpha(0.75)
+  row.go:SetScript("OnClick", function() ns.Waypoint(l, b.name) end)
+  row.go:HookScript("OnEnter", function(self)
+    S.FadeTo(self.icon, 1, 0.12)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(L["%s waypoint"]:format(ns.WaypointProvider() or "?"))
+    GameTooltip:Show()
+  end)
+  row.go:HookScript("OnLeave", function(self) GameTooltip:Hide(); S.FadeTo(self.icon, 0.75, 0.25) end)
+  local function updateGo() row.go:SetShown(l and ns.WaypointProvider() ~= nil) end
+  row:HookScript("OnShow", updateGo)
+  updateGo()
+
   row.name = S.Text(row, 13)
   row.name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 9, 0)
-  row.name:SetPoint("RIGHT", row.check, "LEFT", -8, 0)
+  row.name:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
   row.name:SetWordWrap(false)
   row.name:SetText(b.name)
 
-  local l = b.locs[1]
   row.where = S.Text(row, 11, "muted")
   row.where:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 9, 0)
-  row.where:SetPoint("RIGHT", row.check, "LEFT", -8, 0)
+  row.where:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
   row.where:SetWordWrap(false)
   row.where:SetText(l and ("%s  |cff56647d%.1f, %.1f|r"):format(l[4], l[2], l[3]) or L["location unknown"])
 
@@ -247,9 +269,10 @@ local function createRow(parent, b, y, width)
     if button == "LeftButton" and ns.TryInsertBookLink(b) then return end
     if button == "RightButton" then
       ns.Waypoint(l, b.name)
+    elseif ns.GamepadUI and ns.GamepadUI() then
+      ns.BookMenu(self, b, l) -- (gamepad: A on a book, its actions; the map can't be opened from here)
     elseif l then
-      if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-      WorldMapFrame:SetMapID(l[1])
+      ns.OpenMapAt(l)
     end
   end)
   row:SetScript("OnEnter", rowTooltip)
@@ -301,7 +324,7 @@ local function create()
   f:SetPoint("CENTER")
   f:SetFrameStrata("DIALOG")
   S.Draggable(f, f.titleBar)
-  tinsert(UISpecialFrames, f:GetName()) -- close with Escape
+  ns.CloseWithEscape(f) -- close with Escape (modules/Gamepad.lua)
 
   -- Title bar: addon icon, title, version, language (Forever theme: the icon is the window's
   -- portrait and the title its own, with the version)
@@ -534,6 +557,7 @@ end
 
 -- entry in the game's Settings > AddOns list: opens our window, so the minimap button can stay hidden
 local function closeGameSettings()
+  if ns.GamepadUI and ns.GamepadUI() then return end -- (HideUIPanel from addon code taints the gamepad manager)
   if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
   if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
   if GameMenuFrame and GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end

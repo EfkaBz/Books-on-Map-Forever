@@ -133,8 +133,7 @@ function ns.GoToNearest()
   print(ns.PREFIX .. L["nearest book: %s - %s (%.1f, %.1f), %s"]:format(b.name, loc[4], loc[2], loc[3],
     same and L["%d yd"]:format(math.floor(d)) or L["other continent"]))
   if not ns.Waypoint(loc, b.name) then
-    if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-    WorldMapFrame:SetMapID(loc[1])
+    ns.OpenMapAt(loc)
   end
 end
 

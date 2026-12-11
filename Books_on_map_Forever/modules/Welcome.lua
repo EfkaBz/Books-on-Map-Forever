@@ -65,7 +65,7 @@ local function create()
   f:SetFrameStrata("FULLSCREEN_DIALOG")
   f:SetToplevel(true)
   S.Draggable(f, f.titleBar)
-  tinsert(UISpecialFrames, f:GetName()) -- close with Escape
+  ns.CloseWithEscape(f) -- close with Escape (modules/Gamepad.lua)
 
   f.lang = ns.LanguageSelector(f.titleBar)
   f.lang:SetPoint("RIGHT", f.corner, "LEFT", -8, 0)

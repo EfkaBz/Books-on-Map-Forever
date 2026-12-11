@@ -44,6 +44,7 @@ local function createPin()
     GameTooltip:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
     ns.AddGroupTooltip(self.book)
     ns.AddAltsTooltip(self.book)
+    GameTooltip:AddLine(L["Click: actions (waypoint, collected...)"], 0.5, 1, 0.5)
     GameTooltip:AddLine(L["Shift-click: mark as collected"], 0.5, 1, 0.5)
     local hint = ns.WaypointHint()
     if hint then GameTooltip:AddLine(hint, 0.5, 1, 0.5) end
@@ -58,6 +59,8 @@ local function createPin()
     elseif IsShiftKeyDown() then
       GameTooltip:Hide()
       ns.SetDone(self.book, true)
+    else
+      ns.BookMenu(self, self.book, self.loc) -- (gamepad: one plain click)
     end
   end)
   return p

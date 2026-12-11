@@ -39,8 +39,7 @@ local function iconClick(self)
   if ns.TryInsertBookLink(self.book) then return end
   local l = self.book.locs[1]
   if not l then return end
-  if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-  WorldMapFrame:SetMapID(l[1])
+  ns.OpenMapAt(l)
 end
 
 -- one block per player: name, count, then every book as an icon

@@ -104,6 +104,9 @@ f:SetScript("OnEvent", function(_, event, arg1)
     removeOtherFactionBooks()
     ns.ApplyLanguage(ns.db.lang)
     localizeBooks()
+    -- names in the Key Bindings window, in that language (Gamepad.lua: a new file, only loaded once the
+    -- game has been restarted after an update)
+    if ns.InitBindings then ns.InitBindings() end
   elseif event == "PLAYER_LOGIN" then
     removeOtherFactionBooks() -- again, in case the faction wasn't known yet at ADDON_LOADED
     ns.InitMap()
@@ -122,5 +125,6 @@ f:SetScript("OnEvent", function(_, event, arg1)
     ns.InitWelcome()
     ns.InitWhatsNew()
     ns.InitVersion()
+    if ns.InitGamepad then ns.InitGamepad() end
   end
 end)

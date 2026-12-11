@@ -158,43 +158,89 @@ local function project(loc, mapID, onContinent)
   end
 end
 
+-- tooltip of a book pin (tt: GameTooltip with the mouse, the addon's own tooltip with the gamepad's map cursor:
+-- filling GameTooltip from there would taint the gamepad interface, as Questie notes)
+function ns.FillPinTooltip(tt, p, gamepad)
+  tt:AddLine(p.book.name, 1, 0.82, 0)
+  tt:AddLine(("%s  (%.1f, %.1f)"):format(p.loc[4], p.loc[2], p.loc[3]), 1, 1, 1)
+  if p.step then tt:AddLine(L["Route step %d"]:format(p.step), 0.4, 0.8, 1) end
+  tt:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
+  ns.AddGroupTooltip(p.book, tt)
+  ns.AddAltsTooltip(p.book, tt)
+  if gamepad then
+    local key = GetBindingKey("BOOKSONMAPFOREVER_PINMENU")
+    if key then
+      tt:AddLine(L["%s: actions (waypoint, collected...)"]:format(GetBindingText(key)), 0.5, 1, 0.5)
+    end
+  else
+    tt:AddLine(L["Click: actions (waypoint, collected...)"], 0.5, 1, 0.5)
+    tt:AddLine(L["Shift-click: mark as collected"], 0.5, 1, 0.5)
+    local hint = ns.WaypointHint()
+    if hint then tt:AddLine(hint, 0.5, 1, 0.5) end
+  end
+end
+
+local function pinClick(p, button)
+  if button == "RightButton" then
+    ns.Waypoint(p.loc, p.book.name)
+  elseif button ~= "LeftButton" then
+    return
+  elseif ns.TryInsertBookLink(p.book) then
+    -- (chat box open: the book went in it)
+  elseif IsShiftKeyDown() then
+    GameTooltip:Hide()
+    ns.SetDone(p.book, true)
+  else
+    ns.BookMenu(p, p.book, p.loc)
+  end
+end
+
+-- Pins are plain frames that take the mouse with OnEnter and OnLeave only, no click script and no OnHide: the
+-- gamepad interface reads a frame with a click script on the map as a control of the map window, and the addon's
+-- taint then blocks its protected calls (as ShortestPath Forever and ForeverCore do). A click is the press and
+-- release of a button over the same pin, seen through GLOBAL_MOUSE_DOWN / UP.
 local function acquirePin(canvas)
   local p = table.remove(pinPool)
   if not p then
-    p = CreateFrame("Button", nil, canvas)
+    p = CreateFrame("Frame", nil, canvas)
+    p:EnableMouse(true)
     p.tex = p:CreateTexture(nil, "OVERLAY")
     p.tex:SetAllPoints()
     p.num = p:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
     p.num:SetPoint("BOTTOMRIGHT", 4, -2)
-    p:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     p:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      GameTooltip:AddLine(self.book.name, 1, 0.82, 0)
-      GameTooltip:AddLine(("%s  (%.1f, %.1f)"):format(self.loc[4], self.loc[2], self.loc[3]), 1, 1, 1)
-      if self.step then GameTooltip:AddLine(L["Route step %d"]:format(self.step), 0.4, 0.8, 1) end
-      GameTooltip:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
-      ns.AddGroupTooltip(self.book)
-      ns.AddAltsTooltip(self.book)
-      GameTooltip:AddLine(L["Shift-click: mark as collected"], 0.5, 1, 0.5)
-      local hint = ns.WaypointHint()
-      if hint then GameTooltip:AddLine(hint, 0.5, 1, 0.5) end
+      ns.FillPinTooltip(GameTooltip, self)
       GameTooltip:Show()
     end)
     p:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    p:SetScript("OnClick", function(self, button)
-      if button == "RightButton" then
-        ns.Waypoint(self.loc, self.book.name)
-      elseif ns.TryInsertBookLink(self.book) then
-        -- (chat box open: the book went in it)
-      elseif IsShiftKeyDown() then
-        GameTooltip:Hide()
-        ns.SetDone(self.book, true)
-      end
-    end)
   end
   p:SetParent(canvas)
   return p
 end
+
+local function underMouse(p)
+  if p.IsMouseMotionFocus then return p:IsMouseMotionFocus() == true end
+  return p:IsMouseOver()
+end
+
+local pressedPin, pressedButton
+local clicks = CreateFrame("Frame")
+clicks:RegisterEvent("GLOBAL_MOUSE_DOWN")
+clicks:RegisterEvent("GLOBAL_MOUSE_UP")
+clicks:SetScript("OnEvent", function(_, event, button)
+  if not (WorldMapFrame and WorldMapFrame:IsVisible()) then pressedPin = nil return end
+  if event == "GLOBAL_MOUSE_DOWN" then
+    pressedPin, pressedButton = nil, button
+    for _, p in ipairs(pins) do
+      if p:IsVisible() and underMouse(p) then pressedPin = p break end
+    end
+    return
+  end
+  local p = pressedPin
+  pressedPin = nil
+  if p and button == pressedButton and p:IsVisible() and p.book and underMouse(p) then pinClick(p, button) end
+end)
 
 local function releasePins()
   for i = #pins, 1, -1 do
@@ -205,6 +251,9 @@ local function releasePins()
     pinPool[#pinPool + 1] = p
   end
 end
+
+-- the shown book pins (modules/Gamepad.lua: the gamepad's map cursor)
+function ns.MapPins() return pins end
 
 function ns.RefreshMap()
   if not WorldMapFrame or not WorldMapFrame:IsShown() then return end

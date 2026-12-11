@@ -127,15 +127,16 @@ function ns.GroupNeeds(b)
 end
 
 -- "Group:" lines in the tooltip: who has the book, who is missing it
-function ns.AddGroupTooltip(b)
+function ns.AddGroupTooltip(b, tt)
+  tt = tt or GameTooltip
   local names = sortedNames()
   if #names == 0 then return end
-  GameTooltip:AddLine(L["Group:"], 0.4, 0.8, 1)
+  tt:AddLine(L["Group:"], 0.4, 0.8, 1)
   for _, name in ipairs(names) do
     if has(name, b) then
-      GameTooltip:AddDoubleLine("  " .. name, L["collected"], 1, 1, 1, 0.1, 1, 0.1)
+      tt:AddDoubleLine("  " .. name, L["collected"], 1, 1, 1, 0.1, 1, 0.1)
     else
-      GameTooltip:AddDoubleLine("  " .. name, L["missing"], 1, 1, 1, 1, 0.3, 0.3)
+      tt:AddDoubleLine("  " .. name, L["missing"], 1, 1, 1, 1, 0.3, 0.3)
     end
   end
 end

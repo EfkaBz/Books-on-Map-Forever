@@ -1,0 +1,17 @@
+<Bindings>
+  <Binding name="BOOKSONMAPFOREVER_TOGGLE" header="BOOKSONMAPFOREVER" category="ADDONS">
+    BooksOnMapForever_Binding("TOGGLE")
+  </Binding>
+  <Binding name="BOOKSONMAPFOREVER_ICONS" category="ADDONS">
+    BooksOnMapForever_Binding("ICONS")
+  </Binding>
+  <Binding name="BOOKSONMAPFOREVER_NEAREST" category="ADDONS">
+    BooksOnMapForever_Binding("NEAREST")
+  </Binding>
+  <Binding name="BOOKSONMAPFOREVER_ROUTE" category="ADDONS">
+    BooksOnMapForever_Binding("ROUTE")
+  </Binding>
+  <Binding name="BOOKSONMAPFOREVER_PINMENU" category="ADDONS">
+    BooksOnMapForever_Binding("PINMENU")
+  </Binding>
+</Bindings>

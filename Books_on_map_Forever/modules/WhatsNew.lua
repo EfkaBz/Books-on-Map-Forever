@@ -18,6 +18,9 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
+  { "INV_Misc_Gear_01", "Gamepad",
+    "Gamepad interface: the D-pad moves through the addon's windows (A presses, B closes) and the map cursor shows a book's tooltip. Five key bindings are in the game's key bindings (AddOns), one of them for the actions of the book under the map cursor.",
+    "fill1" },
   { "INV_Misc_Book_09", "Alt Dashboard Forever",
     "Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side.",
     "ring" },
@@ -266,7 +269,7 @@ local function create()
   f:SetFrameStrata("FULLSCREEN_DIALOG")
   f:SetToplevel(true)
   S.Draggable(f, f.titleBar)
-  tinsert(UISpecialFrames, f:GetName()) -- close with Escape
+  ns.CloseWithEscape(f) -- close with Escape (modules/Gamepad.lua)
 
   local y = 48 + f.shift
   f.hero = createHero(f, y)

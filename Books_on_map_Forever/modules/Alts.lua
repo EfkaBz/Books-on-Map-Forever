@@ -72,8 +72,7 @@ BooksOnMapForever = {
   ShowOnMap = function(b)
     local l = b and b.locs and b.locs[1]
     if not l then return end
-    if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-    WorldMapFrame:SetMapID(l[1])
+    ns.OpenMapAt(l)
   end,
   -- fn() is called each time a character's books are saved
   RegisterCallback = function(fn) table.insert(BooksOnMapForever.callbacks, fn) end,
@@ -140,21 +139,20 @@ local function iconClick(self)
   if ns.TryInsertBookLink and ns.TryInsertBookLink(self.book) then return end
   local l = self.book.locs[1]
   if not l then return end
-  if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-  WorldMapFrame:SetMapID(l[1])
+  ns.OpenMapAt(l)
 end
 
--- right-click twice on another character's header: forgotten (deleted or transferred characters)
-local function headerClick(self, button)
+-- click twice (right or left: gamepad) on another character's header: forgotten (deleted or transferred characters)
+local function headerClick(self)
   local blk = self:GetParent()
-  if button ~= "RightButton" or blk.key == me then return end
+  if blk.key == me then return end
   if self.armed then
     chars()[blk.key] = nil
     ns.RefreshAlts()
     return
   end
   self.armed = true
-  blk.count:SetText("|cffff6b6b" .. L["Right-click again to forget"] .. "|r")
+  blk.count:SetText("|cffff6b6b" .. L["Click again to forget"] .. "|r")
   C_Timer.After(3, function()
     if self.armed then self.armed = nil; ns.RefreshAlts() end
   end)
@@ -167,14 +165,14 @@ local function createBlock(parent, width)
   local head = CreateFrame("Button", nil, blk)
   head:SetPoint("TOPLEFT"); head:SetPoint("TOPRIGHT")
   head:SetHeight(HEADER_H)
-  head:RegisterForClicks("RightButtonUp")
+  head:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   head:SetScript("OnClick", headerClick)
   head:SetScript("OnEnter", function(self)
     if blk.key == me then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine(blk.name:GetText())
     if blk.updated then GameTooltip:AddLine(L["Last seen: %s"]:format(date(L["%m/%d/%Y"], blk.updated)), 1, 1, 1) end
-    GameTooltip:AddLine(L["Right-click twice: forget this character"], 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(L["Click twice: forget this character"], 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end)
   head:SetScript("OnLeave", function() GameTooltip:Hide() end)

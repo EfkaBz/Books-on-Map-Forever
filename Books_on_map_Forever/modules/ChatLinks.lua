@@ -93,8 +93,7 @@ end
 local function openMap(b)
   local l = b.locs[1]
   if not l then return end
-  if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-  WorldMapFrame:SetMapID(l[1])
+  ns.OpenMapAt(l)
 end
 
 local function install()

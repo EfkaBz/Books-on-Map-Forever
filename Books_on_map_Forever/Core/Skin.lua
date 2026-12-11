@@ -608,8 +608,18 @@ local function gameWindow(name, parent, width, height, title)
 end
 
 -- rounded gradient window, shadow, title row with a fading gold rule under it
+local window
+
+-- a window; the top-level ones join the game's gamepad navigation (modules/Gamepad.lua)
 function S.Window(name, parent, width, height, title)
-  if S.FOREVER then return gameWindow(name, parent, width, height, title) end
+  local f = S.FOREVER and gameWindow(name, parent, width, height, title) or window(name, parent, width, height, title)
+  if (parent or UIParent) == UIParent and ns.GamepadWindow then
+    ns.GamepadWindow(f, false, function() if f.close then f.close:Click() else S.Close(f) end end)
+  end
+  return f
+end
+
+function window(name, parent, width, height, title)
   local f = CreateFrame("Frame", name, parent or UIParent)
   f:SetSize(width, height)
   f:EnableMouse(true)
@@ -832,6 +842,8 @@ function S.Dropdown(parent, options, width, menuWidth, getValue, onSelect, toolt
     S.Shadow(menu, 10, 0.6)
     S.Rounded(menu, 6)
     menu:Hide()
+    menu:HookScript("OnHide", function() catcher:Hide() end)
+    if ns.GamepadWindow then ns.GamepadWindow(menu, true, function() close() end) end -- (gamepad: D-pad on its rows)
 
     rows = {}
     for i, o in ipairs(options) do
@@ -888,6 +900,119 @@ function S.Dropdown(parent, options, width, menuWidth, getValue, onSelect, toolt
   b.Refresh = refreshLabel
   refreshLabel()
   return b
+end
+
+-- Action menu --------------------------------------------------------------
+-- small menu next to a frame, a title then one row per action: items = { { text, func }, ... }.
+-- A click outside (or B) closes it. Every action is one plain click away (gamepad cursor)
+local actionMenu, actionCatcher
+
+function S.CloseActionMenu(instant)
+  if not actionMenu or not actionMenu:IsShown() then return end
+  actionCatcher:Hide()
+  if instant then
+    S.StopTween(actionMenu)
+    actionMenu:Hide()
+    actionMenu:SetAlpha(1)
+  else
+    S.Close(actionMenu)
+  end
+end
+
+local function buildActionMenu()
+  actionCatcher = CreateFrame("Button", nil, UIParent)
+  actionCatcher:SetAllPoints(UIParent)
+  actionCatcher:SetFrameStrata("TOOLTIP")
+  actionCatcher:SetFrameLevel(10)
+  actionCatcher:RegisterForClicks("AnyUp")
+  actionCatcher:SetScript("OnClick", function() S.CloseActionMenu() end)
+  actionCatcher:Hide()
+
+  actionMenu = CreateFrame("Frame", "BooksOnMapForeverActionMenu", UIParent)
+  actionMenu:SetFrameStrata("TOOLTIP")
+  actionMenu:SetFrameLevel(20)
+  actionMenu:SetClampedToScreen(true)
+  actionMenu:EnableMouse(true)
+  S.Shadow(actionMenu, 10, 0.6)
+  S.Rounded(actionMenu, 6)
+  actionMenu.title = S.Text(actionMenu, 12, "gold")
+  actionMenu.title:SetPoint("TOPLEFT", MENU_PAD + 8, -MENU_PAD - 5)
+  actionMenu.title:SetWordWrap(false)
+  actionMenu.rule = S.Rule(actionMenu, C.gold, 0.6)
+  actionMenu.rule:SetPoint("TOPLEFT", MENU_PAD + 4, -MENU_PAD - 22)
+  actionMenu.rule:SetPoint("TOPRIGHT", -MENU_PAD - 4, -MENU_PAD - 22)
+  actionMenu.rows = {}
+  actionMenu:SetScript("OnHide", function() actionCatcher:Hide() end) -- (Escape)
+  actionMenu:Hide()
+  -- (not in UISpecialFrames: under the gamepad interface that list taints the game menu, Myslot notes; B and a
+  -- click outside close it)
+  if ns.GamepadWindow then ns.GamepadWindow(actionMenu, true, S.CloseActionMenu) end -- (a popup: D-pad on its rows)
+end
+
+local function actionRow(i)
+  local row = actionMenu.rows[i]
+  if row then return row end
+  row = CreateFrame("Button", nil, actionMenu)
+  row:SetHeight(MENU_ROW)
+  S.RowHighlight(row)
+  row.text = S.Text(row, 12)
+  row.text:SetPoint("LEFT", 10, 0)
+  row.text:SetPoint("RIGHT", -6, 0)
+  row.text:SetWordWrap(false)
+  row:SetScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
+  row:SetScript("OnLeave", function(self) self.text:SetTextColor(color(C.text)) end)
+  row:SetScript("OnClick", function(self)
+    S.CloseActionMenu()
+    if self.func then self.func() end
+  end)
+  actionMenu.rows[i] = row
+  return row
+end
+
+-- full width of a text, even when its fontstring is narrower
+local function textWidth(fs)
+  return math.ceil(fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth())
+end
+
+function S.ActionMenuShown()
+  return actionMenu ~= nil and actionMenu:IsShown()
+end
+
+function S.ActionMenu(anchor, title, items)
+  if not actionMenu then buildActionMenu() end
+  S.CloseActionMenu(true)
+  actionMenu.title:SetText(title or "")
+  local width = math.max(170, textWidth(actionMenu.title) + 2 * MENU_PAD + 20)
+  local top = MENU_PAD + 26
+  for i, item in ipairs(items) do
+    local row = actionRow(i)
+    row.text:SetText(item[1])
+    row.text:SetTextColor(color(C.text))
+    row.func = item[2]
+    width = math.max(width, textWidth(row.text) + 2 * MENU_PAD + 24)
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", MENU_PAD, -top - (i - 1) * MENU_ROW)
+    row:SetPoint("TOPRIGHT", -MENU_PAD, -top - (i - 1) * MENU_ROW)
+    row:Show()
+  end
+  for i = #items + 1, #actionMenu.rows do actionMenu.rows[i]:Hide() end
+  width = math.min(width, 320)
+  actionMenu.title:SetWidth(width - 2 * MENU_PAD - 16)
+  actionMenu:SetSize(width, top + #items * MENU_ROW + MENU_PAD)
+  -- at the cursor (also the gamepad's): the minimap pins move and the map pins are recycled
+  local x, y = GetCursorPosition()
+  local scale = UIParent:GetEffectiveScale()
+  actionMenu:ClearAllPoints()
+  if x and x > 0 and not (ns.GamepadUI and ns.GamepadUI()) then -- (gamepad: next to the pin)
+    actionMenu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale + 8, y / scale - 8)
+  else
+    actionMenu:SetPoint("TOPLEFT", anchor, "BOTTOMRIGHT", 2, -2)
+  end
+  actionMenu.home = nil -- (a new place each time: AnimateOpen keeps the first one otherwise)
+  GameTooltip:Hide()
+  actionCatcher:Show()
+  actionMenu:Show()
+  S.AnimateOpen(actionMenu, 0, 8)
 end
 
 -- Checkbox -----------------------------------------------------------------
@@ -1117,8 +1242,11 @@ end
 
 -- Scroll frame with a thin bar ---------------------------------------------
 -- returns the scroll frame and its content (the caller sets the content width); smooth wheel
+S.scrolls = {} -- every scroll frame (modules/Gamepad.lua hands the shown one to the gamepad navigation)
+
 function S.Scroll(parent)
   local sf = CreateFrame("ScrollFrame", nil, parent)
+  S.scrolls[#S.scrolls + 1] = sf
   local content = CreateFrame("Frame", nil, sf)
   content:SetSize(1, 1)
   sf:SetScrollChild(content)
@@ -1139,6 +1267,19 @@ function S.Scroll(parent)
   bar:SetMinMaxValues(0, 0)
   bar:SetValue(0)
   bar:SetScript("OnValueChanged", function(_, v) sf:SetVerticalScroll(v) end)
+  -- wider to grab than it looks, and a click on the track jumps there: no wheel needed (gamepad)
+  bar:EnableMouse(true)
+  bar:SetHitRectInsets(-8, -8, 0, 0)
+  bar:SetScript("OnMouseDown", function(self)
+    local _, cy = GetCursorPosition()
+    local top, h = self:GetTop(), self:GetHeight()
+    if not top or h <= 0 then return end
+    local y = cy / self:GetEffectiveScale()
+    if thumb:GetTop() and y <= thumb:GetTop() and y >= thumb:GetBottom() then return end -- (dragging it)
+    local p =math.max(0, math.min(1, (top - cy / self:GetEffectiveScale()) / h))
+    local _, hi = self:GetMinMaxValues()
+    S.Tween(self, { dur = 0.2, from = self:GetValue(), to = p * hi, set = function(v) self:SetValue(v) end })
+  end)
   bar:SetScript("OnEnter", function() thumb:SetVertexColor(color(C.gold)) end)
   bar:SetScript("OnLeave", function() thumb:SetVertexColor(color(C.trim)) end)
 
