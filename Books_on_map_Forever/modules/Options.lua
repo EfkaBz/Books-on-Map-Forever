@@ -161,6 +161,7 @@ function ns.RefreshOptions()
   frame.showButton:SetChecked(not ns.db.hideMinimap)
   frame.toasts:SetChecked(not ns.db.noToasts)
   frame.nearby:SetChecked(not ns.db.noNearby)
+  frame.newsPopup:SetChecked(ns.global.newsPopup)
   frame.minimapSize:SetValue(ns.db.minimapPinSize or ns.DEFAULT_MINIMAP_PIN_SIZE)
   frame.lang.Refresh()
 
@@ -200,6 +201,7 @@ local function rowTooltip(self)
   for _, loc in ipairs(b.locs) do
     GameTooltip:AddLine(("%s (%.1f, %.1f)"):format(loc[4], loc[2], loc[3]), 1, 1, 1, true)
   end
+  ns.AddWarning(b, GameTooltip)
   ns.AddGroupTooltip(b)
   GameTooltip:AddLine(" ")
   GameTooltip:AddLine(L["Click: open the map there"], 0.5, 1, 0.5)
@@ -314,6 +316,38 @@ local function createHeader(parent, set, y, width)
     function(open) ns.db.foldedSets[set.id] = not open or nil end,
     function() if frame and frame.headers then layoutList() end end, h.count)
   return h
+end
+
+-- Confirmation -------------------------------------------------------------
+-- small window asking before the whole list is changed; built once, above the options
+local CONFIRM_W = 380
+local confirmBox
+local function confirm(title, text, onAccept)
+  local f = confirmBox
+  if not f then
+    f = S.Window("BooksOnMapForeverConfirm", UIParent, CONFIRM_W, 160, "")
+    f:SetPoint("CENTER", 0, 60)
+    f:SetFrameStrata("FULLSCREEN_DIALOG")
+    f:SetToplevel(true)
+    S.Draggable(f, f.titleBar)
+    ns.CloseWithEscape(f)
+    f.text = S.Text(f, 13, "text")
+    f.text:SetPoint("TOPLEFT", 18, -54 - f.shift)
+    f.text:SetWidth(CONFIRM_W - 36)
+    f.text:SetWordWrap(true)
+    local yes = S.Button(f, OKAY, 110, 26, function() S.Close(f); f.onAccept() end, true)
+    yes:SetPoint("BOTTOMRIGHT", -16, 14)
+    local no = S.Button(f, CANCEL, 110, 26, function() S.Close(f) end)
+    no:SetPoint("RIGHT", yes, "LEFT", -8, 0)
+    if f.inset then f.inset:SetPoint("BOTTOMRIGHT", -8, 48) end -- (as the windows above: buttons on the parchment)
+    f:Hide()
+    confirmBox = f
+  end
+  f.onAccept = onAccept
+  f.title:SetText(title)
+  f.text:SetText(text)
+  f:SetHeight(54 + f.shift + math.ceil(f.text:GetStringHeight()) + 64)
+  f:Show()
 end
 
 -- Window -----------------------------------------------------------------
@@ -440,7 +474,7 @@ local function create()
       function(open) ns.db.folded[key] = not open or nil end)
     return body
   end
-  local settingsBody = section("settings", settings, 148)
+  local settingsBody = section("settings", settings, 172)
 
   local function settingCheck(label, y, onClick, maxWidth)
     local c = S.Check(settingsBody, label)
@@ -479,6 +513,9 @@ local function create()
   end)
   f.nearby = settingCheck(L["Alert when a book is nearby"], -126, function(self)
     ns.db.noNearby = not self:GetChecked() or nil
+  end)
+  f.newsPopup = settingCheck(L["Open the What's new window after an update"], -150, function(self)
+    ns.global.newsPopup = self:GetChecked() or nil -- (account-wide)
   end)
 
   -- Filters
@@ -530,10 +567,14 @@ local function create()
   end
 
   -- Footer
-  local showBtn = S.Button(f, L["Show all"], 120, 26, function() ns.SetAll(false) end)
-  showBtn:SetPoint("BOTTOMLEFT", PAD, 14)
-  local hideBtn = S.Button(f, L["Hide all"], 120, 26, function() ns.SetAll(true) end)
-  hideBtn:SetPoint("LEFT", showBtn, "RIGHT", 8, 0)
+  local detect = S.Button(f, L["Detect my books"], 150, 26, function()
+    confirm(L["Detect my books"], L["Check off the books you handed in to the library and those in your bags or bank, and uncheck all the others? Books you only checked by hand will be unchecked."], ns.Rescan)
+  end)
+  detect:SetPoint("BOTTOMLEFT", PAD, 14)
+  local markAll = S.Button(f, L["Mark all"], 110, 26, function()
+    confirm(L["Mark all"], L["Mark every book as collected? They will all be hidden from the map."], function() ns.SetAll(true) end)
+  end)
+  markAll:SetPoint("LEFT", detect, "RIGHT", 8, 0)
   local routeBtn = S.Button(f, L["Optimized route"], 150, 26, function() ns.ToggleRoute() end, true)
   routeBtn:SetPoint("BOTTOMRIGHT", -PAD, 14)
   -- Forever theme: the buttons stand on the parchment, under the dark box

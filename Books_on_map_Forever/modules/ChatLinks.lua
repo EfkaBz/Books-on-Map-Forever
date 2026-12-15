@@ -80,6 +80,7 @@ local function fillTooltip(tip, b)
   for _, l in ipairs(b.locs) do
     tip:AddLine(("%s  |cff999999(%.1f, %.1f)|r"):format(l[4], l[2], l[3]), 1, 1, 1, true)
   end
+  ns.AddWarning(b, tip)
   tip:AddLine(" ")
   if ns.IsDone(b) then tip:AddLine(L["You have it"], 0.1, 1, 0.1)
   else tip:AddLine(L["You still need it"], 1, 0.4, 0.4) end

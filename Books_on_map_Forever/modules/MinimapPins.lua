@@ -42,6 +42,7 @@ local function createPin()
     if self.dist then GameTooltip:AddLine(L["%d yd"]:format(self.dist), 0.8, 0.8, 0.8) end
     if self.step then GameTooltip:AddLine(L["Route step %d"]:format(self.step), 0.4, 0.8, 1) end
     GameTooltip:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
+    ns.AddWarning(self.book, GameTooltip)
     ns.AddGroupTooltip(self.book)
     ns.AddAltsTooltip(self.book)
     GameTooltip:AddLine(L["Click: actions (waypoint, collected...)"], 0.5, 1, 0.5)
@@ -66,10 +67,30 @@ local function createPin()
   return p
 end
 
-function ns.RefreshMinimapPins()
+-- what the pins' layout depends on, besides the books: compared by the polling loop, which
+-- draws nothing while none of it changed
+local last, changed = {}, false
+local function check(i, v)
+  if last[i] ~= v then last[i] = v; changed = true end
+end
+local function layoutChanged(cont, px, py)
+  changed = false
+  check(1, cont); check(2, px); check(3, py)
+  check(4, Minimap:IsVisible())
+  check(5, Minimap:GetZoom())
+  check(6, IsIndoors() and true or false)
+  check(7, Minimap:GetWidth()); check(8, Minimap:GetHeight())
+  check(9, GetMinimapShape and GetMinimapShape() or false)
+  check(10, GetCVar("rotateMinimap") == "1" and GetPlayerFacing and GetPlayerFacing() or false)
+  return changed
+end
+
+-- polling: only called by the loop (every other call draws the pins again)
+function ns.RefreshMinimapPins(polling)
   if not ns.db then return end
-  local n = 0
   local cont, px, py = ns.PlayerWorldPos()
+  if not layoutChanged(cont, px, py) and polling == "poll" then return end
+  local n = 0
   if cont and not ns.db.hideMinimapPins and Minimap:IsVisible() then
     local yards = MINIMAP_YARDS[IsIndoors() and "indoor" or "outdoor"][Minimap:GetZoom()] or 466
     local radius = yards / 2
@@ -124,6 +145,6 @@ function ns.InitMinimapPins()
     elapsed = elapsed + e
     if elapsed < UPDATE_EVERY then return end
     elapsed = 0
-    ns.RefreshMinimapPins()
+    ns.RefreshMinimapPins("poll")
   end)
 end

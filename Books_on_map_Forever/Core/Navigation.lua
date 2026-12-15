@@ -55,18 +55,53 @@ local function notStarted()
   print(ns.PREFIX .. L["Shortest Path could not start guiding (in combat, or its journeys are turned off)."])
 end
 
+-- the points to walk through for a book location: its entrance too while the player is outside
+local function points(loc)
+  local first = ns.NextPoint(loc)
+  if first == loc then return { loc } end
+  return { first, loc }
+end
+
+-- waypoint title: the entrance says so
+local function pointTitle(point, loc, title)
+  return point == loc and title or ("%s - %s"):format(title, point[4])
+end
+
+-- Shortest Path stops of a book location, added to a list
+local function addStops(stops, loc, title)
+  for _, p in ipairs(points(loc)) do
+    stops[#stops + 1] = { map = p[1], x = p[2] / 100, y = p[3] / 100,
+      title = pointTitle(p, loc, title), tooltip = p[4], kind = "pickup" }
+  end
+end
+
+-- TomTom's arrow follows the last waypoint added: the book first, then its entrance
+local function sendTomTom(loc, title)
+  local list = points(loc)
+  for i = #list, 1, -1 do addTomTom(list[i], pointTitle(list[i], loc, title)) end
+end
+
+local function navigate(api, loc, title)
+  if loc.entrance and has(api, "NavigateRoute") then
+    local stops = {}
+    addStops(stops, loc, title)
+    return api.NavigateRoute(ADDON, stops)
+  end
+  return api.Navigate(ADDON, loc[1], loc[2] / 100, loc[3] / 100, title, "pickup")
+end
+
 -- guides to one book location; true when sent
 function ns.Waypoint(loc, title)
   if not loc then return false end
   local api = spf()
   if has(api, "Navigate") then
-    if api.Navigate(ADDON, loc[1], loc[2] / 100, loc[3] / 100, title, "pickup") then
+    if navigate(api, loc, title) then
       guidingRoute = false
       return true
     end
     if not realTomTom() then notStarted() return false end
   end
-  if TomTom then addTomTom(loc, title) return true end
+  if TomTom then sendTomTom(loc, title) return true end
   return false
 end
 
@@ -74,13 +109,11 @@ local MAX_STOPS = 64 -- Shortest Path's limit for one route
 
 local function routeStops(route)
   local stops = {}
-  for i, s in ipairs(route) do
-    if i > MAX_STOPS then break end
-    stops[i] = {
-      map = s.loc[1], x = s.loc[2] / 100, y = s.loc[3] / 100,
-      title = s.book.name, tooltip = s.loc[4], kind = "pickup",
-    }
+  for _, s in ipairs(route) do
+    addStops(stops, s.loc, s.book.name)
+    if #stops >= MAX_STOPS then break end
   end
+  while #stops > MAX_STOPS do table.remove(stops) end
   return stops
 end
 
@@ -106,7 +139,7 @@ function ns.SendRouteWaypoints(route, forceTomTom)
     if not realTomTom() then notStarted() return end
   end
   if not realTomTom() then print(ns.PREFIX .. L["TomTom is not installed."]) return end
-  for i, s in ipairs(route) do addTomTom(s.loc, ("%d. %s"):format(i, s.book.name)) end
+  for i, s in ipairs(route) do sendTomTom(s.loc, ("%d. %s"):format(i, s.book.name)) end
   print(ns.PREFIX .. L["%d waypoints sent to TomTom."]:format(#route))
 end
 

@@ -1,5 +1,5 @@
--- Books on map (Forever): "What's new" window. Shown once after an update (not on a first install:
--- the welcome page is shown then); /bom new shows it again.
+-- Books on map (Forever): "What's new" window, opened by /bom new. After an update a line in the chat tells about
+-- it, or the window opens by itself when the option is on (off by default).
 -- A hero header (addon icon with a breathing halo, version pill, light sweep, sparks rising), then
 -- one card per novelty, each in its own color: they slide in one after the other, their icon pops,
 -- hover lights their border and halo.
@@ -18,30 +18,18 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Gear_01", "Gamepad",
-    "Gamepad interface: the D-pad moves through the addon's windows (A presses, B closes) and the map cursor shows a book's tooltip. Five key bindings are in the game's key bindings (AddOns), one of them for the actions of the book under the map cursor.",
-    "fill1" },
-  { "INV_Misc_Book_09", "Alt Dashboard Forever",
-    "Alt Dashboard Forever now has a Books tab: every library book of all your characters, side by side.",
-    "ring" },
-  { "INV_Misc_PocketWatch_01", "History tab",
-    "A new tab next to the book list: the date each book was collected, your play sessions and your progress curve.",
-    "gold" },
-  { "INV_Misc_Bag_10", "Baganator",
-    "Library books are marked with a small book in Baganator's bags. Greyed out: already handed in to the library.",
+  { "INV_Misc_Book_09", "Detect my books",
+    "This button replaces Show all: it checks off the books you handed in or still own. Changing the whole list now asks first.",
     "good" },
-  { "INV_Letter_15", "New version alert",
-    "When a guildmate or a group member has a newer version, a line in the chat tells you to update. /bom version off turns it off.",
-    "gold1" },
-  { "INV_Misc_Head_Human_01", "Characters tab",
-    "All your characters in one tab: the books each one has, and the account's progress. Map pins tell which of your characters have a book.",
+  { "INV_Scroll_09", "Secrets of the Dreamers",
+    "The pin is now on the book itself, inside the Wailing Caverns. The arrow takes you to the cave entrance first.",
     "ring" },
-  { "INV_Shirt_GuildTabard_01", "Guild leaderboard",
-    "A Guild tab ranks the guildmates who have the addon, and the chat tells you when one of them reaches a reward goal.",
+  { "INV_Misc_Note_01", "Quieter updates",
+    "This window no longer opens by itself after an update. You can turn it back on in the settings.",
+    "gold" },
+  { "INV_Misc_Gear_01", "Lighter",
+    "The addon creates far less temporary memory, and the minimap pins are only redrawn when something changes.",
     "fill1" },
-  { "INV_Scroll_03", "Book links in the chat",
-    "Shift-click a book with the chat box open: players with the addon get a link with its place on the map.",
-    "bad" },
 }
 
 local frame
@@ -343,5 +331,9 @@ function ns.InitWhatsNew()
   if ns.global.newsSeen == v then return end
   local updated = ns.global.welcomeSeen ~= nil
   ns.global.newsSeen = v
-  if updated then C_Timer.After(6, ns.ShowWhatsNew) end
+  if not updated then return end
+  C_Timer.After(6, function()
+    if ns.global.newsPopup then ns.ShowWhatsNew()
+    else print(ns.PREFIX .. L["updated to v%s. /bom new: what's new"]:format(v)) end
+  end)
 end

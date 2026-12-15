@@ -13,7 +13,9 @@ ns.CONTINENTS = { [1414] = true, [1415] = true } -- Kalimdor, Eastern Kingdoms
 -- key = stable id; set = quest set (1 = starting set, 35/45/60 = level); icon = item icon (Interface\Icons); name = English item name (used to detect pickup, translated by Locales\*.lua)
 -- item = itemID (optional, detects pickup in any language); quest = questID of the library turn-in (optional, detects books already handed in)
 -- faction = "Alliance" / "Horde" (optional): book only lootable by that faction, removed for the other one
+-- warn, warnFaction (optional): red line in the book's tooltip, for that faction
 -- locs = { {mapID, x, y, place}, ... } (place: English, translated by Locales\*.lua)
+--   entrance = {mapID, x, y, place} (optional): where to go first (cave); locs are alternatives, the entrance isn't one
 ns.BOOKS = {
   -- First set
   { key = "theocritus", item = 203755, quest = 79092, set = 1, icon = "inv_misc_book_12", name = "Archmage Theocritus' Research Journal", locs = { { ELWYNN, 65.4, 70.1, "Tower of Azora, Elwynn Forest" } } },
@@ -26,12 +28,15 @@ ns.BOOKS = {
   { key = "runes", item = 209850, quest = 78148, set = 1, icon = "inv_scroll_02", name = "Runes of the Sorcerer-Kings", locs = { { LOCHMODAN, 77.4, 14.0, "Mo'grosh Stronghold, Loch Modan" } } },
   { key = "goaz", item = 209848, quest = 78146, set = 1, icon = "inv_scroll_15", name = "Goaz Scrolls", locs = { { WETLANDS, 33.6, 47.9, "Whelgar's Excavation Site, Wetlands" } } },
   { key = "dalaran", item = 209844, quest = 78127, set = 1, icon = "inv_relics_libramoftruth", name = "The Dalaran Digest, Vol. 23", locs = { { SILVERPINE, 63.5, 63.1, "Ambermill, Silverpine Forest" } } },
-  { key = "ataeric", item = 210177, quest = 79096, set = 1, icon = "inv_misc_book_12", name = "Ataeric: On Arcane Curiosities", locs = { { SILVERPINE, 43.4, 41.2, "The Sepulcher, inside the tomb near Sebastian Meloche, Silverpine Forest" } } },
+  { key = "ataeric", item = 210177, quest = 79096, set = 1, icon = "inv_misc_book_12", name = "Ataeric: On Arcane Curiosities",
+    warnFaction = "Alliance", warn = "Hostile Horde guards: they knock you back, even through the walls. Better with a group.",
+    locs = { { SILVERPINE, 43.4, 41.2, "The Sepulcher, inside the tomb near Sebastian Meloche, Silverpine Forest" } } },
   { key = "abecedaire", item = 208185, quest = 79095, set = 1, icon = "inv_misc_book_05", name = "The Apothecary's Metaphysical Primer", locs = { { TIRISFAL, 59.4, 52.3, "Brill, Tirisfal Glades" } } },
   { key = "narthalas", item = 209843, quest = 78124, set = 1, icon = "inv_scroll_12", name = "Nar'thalas Almanac, Vol. 74", locs = { { DARKSHORE, 59.6, 22.2, "Ruins of Mathystra, Darkshore" } } },
   { key = "arcaniques", item = 209847, quest = 78145, set = 1, icon = "inv_misc_toy_05", name = "Arcanic Systems Manual", locs = { { BARRENS, 56.3, 8.8, "The Sludge Fen, The Barrens" } } },
   { key = "baxtan", item = 208800, quest = 79097, set = 1, icon = "inv_misc_book_12", name = "Baxtan: On Destructive Magics", locs = { { BARRENS, 62.7, 36.3, "Ratchet, The Barrens" } } },
-  { key = "reveurs", item = 209846, quest = 78143, set = 1, icon = "inv_scroll_09", name = "Secrets of the Dreamers", locs = { { BARRENS, 46.0, 36.5, "Cave entrance, then Cavern of Mists (52.8, 54.7 on cave map)" } } },
+  { key = "reveurs", item = 209846, quest = 78143, set = 1, icon = "inv_scroll_09", name = "Secrets of the Dreamers", locs = { { BARRENS, 49.32, 33.08, "Wailing Caverns, near the dungeon portal (cave entrance: 46.0, 36.5), The Barrens",
+      entrance = { BARRENS, 46.0, 36.5, "Cave entrance" } } } },
   { key = "fureur", item = 209851, quest = 78149, set = 1, icon = "inv_holiday_tow_spicebandage", name = "Fury of the Land", locs = { { STONETALON, 74.4, 85.7, "Grimtotem Post, Stonetalon Mountains" } } },
   { key = "tazo", item = 207972, quest = 79094, set = 1, icon = "inv_scroll_02", name = "The Lessons of Ta'zo", locs = { { ORGRIMMAR, 38.7, 78.4, "Ta'zo Mural, Orgrimmar" } } },
 
@@ -54,7 +59,7 @@ ns.BOOKS = {
   { key = "conjurer", item = 220353, quest = 81956, set = 45, icon = "inv_misc_book_04", name = "Conjurer's Codex", locs = { { BLASTED, 55.4, 32.2, "Blasted Lands" } } },
 
   -- Level 60 set
-  { key = "magma", item = 228133, quest = 84396, set = 60, icon = "inv_misc_book_10", name = "Magma or Lava?", locs = { { BURNING, 26.1, 22.2, "Inside Blackrock Mountain, platform before the Blackrock Depths entrance (48.4, 63.6 on the mountain map)" } } },
+  { key = "magma", item = 228133, quest = 84396, set = 60, icon = "inv_misc_book_10", name = "Magma or Lava?", locs = { { BURNING, 26.1, 22.2, "Inside Blackrock Mountain, platform before the Blackrock Depths entrance (48.4, 63.6 on the Eastern Kingdoms map)" } } },
   { key = "kalimdor", item = 228134, quest = 84397, set = 60, icon = "inv_misc_book_03", name = "Northern Kalimdor - A Comprehensive Guide", locs = { { FELWOOD, 65.2, 3.3, "Timbermaw Hold tunnel, Felwood" } } },
   { key = "undeadpotatoes", item = 228132, quest = 84395, set = 60, icon = "inv_misc_book_09", name = "Undead Potatoes", locs = { { WPL, 38.3, 54.6, "Felstone Field, Western Plaguelands" } } },
   { key = "knightlady", item = 228138, quest = 84400, set = 60, icon = "inv_misc_book_04", name = "The Knight and the Lady", locs = { { EPL, 47.3, 42.3, "Eastern Plaguelands" } } },

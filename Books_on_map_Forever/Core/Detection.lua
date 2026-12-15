@@ -28,21 +28,25 @@ function ns.ForEachBagItem(fn)
   end
 end
 
--- itemID match first (any language), exact name match as fallback
-local function checkItem(link)
+-- calls fn(book) for the books an item link matches: itemID first (any language), exact name as fallback
+local function matchItem(link, fn)
   local id = tonumber(link:match("item:(%d+)"))
   local n = norm(link:match("%[(.-)%]"))
   for _, b in ipairs(BOOKS) do
-    if not ns.IsDone(b) then
-      local hit = id and b.item == id
-      if not hit and n ~= "" then
-        for _, bn in ipairs(b.norms) do
-          if n == bn then hit = true break end
-        end
+    local hit = id and b.item == id
+    if not hit and n ~= "" then
+      for _, bn in ipairs(b.norms) do
+        if n == bn then hit = true break end
       end
-      if hit then ns.SetDone(b, true) end
     end
+    if hit then fn(b) end
   end
+end
+
+local function checkItem(link)
+  matchItem(link, function(b)
+    if not ns.IsDone(b) then ns.SetDone(b, true) end
+  end)
 end
 
 local getItemCount = C_Item and C_Item.GetItemCount or GetItemCount
@@ -61,12 +65,24 @@ local function scanBags()
 end
 
 -- books already handed in to the library (needs b.quest)
+local isDone = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
 local function scanQuests()
-  local isDone = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
   if not isDone then return end
   for _, b in ipairs(BOOKS) do
     if b.quest and not ns.IsDone(b) and isDone(b.quest) then ns.SetDone(b, true, true) end
   end
+end
+
+-- starts the collection over from what the game knows: handed in, in the bags or in the bank.
+-- Books only ticked by hand are unticked. Silent: one message at the end
+function ns.Rescan()
+  local found = {}
+  for _, b in ipairs(BOOKS) do
+    if (b.quest and isDone and isDone(b.quest)) or ns.OwnsBook(b) then found[b] = true end
+  end
+  ns.ForEachBagItem(function(link) matchItem(link, function(b) found[b] = true end) end)
+  ns.SetCollection(function(b) return found[b] end)
+  print(ns.PREFIX .. L["%d/%d books collected"]:format(ns.CountDone(), #BOOKS))
 end
 
 -- Item tooltips: "Library book - collected / missing (set)" -----------------

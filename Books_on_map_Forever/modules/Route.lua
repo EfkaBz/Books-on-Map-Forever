@@ -170,10 +170,12 @@ local function updateTracker()
     return
   end
   tracker.name:SetText(("|cff5cc8ff%d/%d|r  %s"):format(1, #route, s.book.name))
-  tracker.where:SetText(("%s  |cff808080(%.1f, %.1f)|r"):format(s.loc[4], s.loc[2], s.loc[3]))
+  local point = ns.NextPoint(s.loc) -- (a cave: its entrance first)
+  local goal = point ~= s.loc and ns.LocWorld(point) or s
+  tracker.where:SetText(("%s  |cff808080(%.1f, %.1f)|r"):format(point[4], point[2], point[3]))
   local cont, px, py = playerPos()
-  if cont and cont == s.cont then
-    local dx, dy = s.x - px, s.y - py
+  if cont and cont == goal.cont then
+    local dx, dy = goal.x - px, goal.y - py
     tracker.dist:SetText(L["%d yd"]:format(math.floor(math.sqrt(dx * dx + dy * dy))))
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing then
@@ -278,6 +280,7 @@ function ns.RefreshRoute(rebuild, nearestFirst)
   tracker:Show()
   updateTracker()
   ns.RefreshMap()
+  ns.RefreshMinimapPins() -- (the route's step numbers)
 end
 
 function ns.ToggleRoute(on, nearestFirst)
@@ -291,6 +294,7 @@ function ns.ToggleRoute(on, nearestFirst)
     ns.CancelRouteWaypoints()
     if tracker then tracker:Hide() end
     ns.RefreshMap()
+    ns.RefreshMinimapPins()
   end
 end
 

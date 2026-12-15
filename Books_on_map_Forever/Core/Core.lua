@@ -26,7 +26,11 @@ end
 local function localizeBooks()
   for _, b in ipairs(BOOKS) do
     b.name = L[b.name]
-    for _, loc in ipairs(b.locs) do loc[4] = L[loc[4]] end
+    for _, loc in ipairs(b.locs) do
+      loc[4] = L[loc[4]]
+      if loc.entrance then loc.entrance[4] = L[loc.entrance[4]] end
+    end
+    if b.warn then b.warn = L[b.warn] end
   end
 end
 
@@ -38,7 +42,18 @@ function ns.WorldPos(mapID, x, y)
   if cont and pos then return cont, pos.x, pos.y end
 end
 
+local function isSecret(v) return issecretvalue and issecretvalue(v) end
+
+-- UnitPosition gives the same coordinates without creating any table (this runs many times a second);
+-- the map is asked when it has no usable answer
 function ns.PlayerWorldPos()
+  if UnitPosition then
+    local x, y, _, cont = UnitPosition("player") -- (north, west)
+    if not (isSecret(x) or isSecret(y) or isSecret(cont)) and type(x) == "number" and type(y) == "number"
+      and type(cont) == "number" and (x ~= 0 or y ~= 0) then
+      return cont, x, y
+    end
+  end
   local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
   local p = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
   if p then return ns.WorldPos(mapID, p.x, p.y) end
@@ -81,12 +96,41 @@ function ns.SetDone(b, value, silent)
   ns.SendGuildProgress()
 end
 
-function ns.SetAll(collected)
-  for _, b in ipairs(BOOKS) do ns.db.collected[b.key] = collected or nil end
+-- replaces the whole collection: has(book) = collected
+function ns.SetCollection(has)
+  for _, b in ipairs(BOOKS) do ns.db.collected[b.key] = has(b) and true or nil end
   ns.Refresh()
   ns.SendGroupState()
   ns.SaveCharacter()
   ns.SendGuildProgress()
+end
+
+function ns.SetAll(collected) ns.SetCollection(function() return collected end) end
+
+-- Book places --------------------------------------------------------------
+-- red line under a book's place, for the faction that has trouble there (b.warn, b.warnFaction)
+function ns.AddWarning(b, tt)
+  if b.warn and UnitFactionGroup("player") == b.warnFaction then tt:AddLine(b.warn, 1, 0.3, 0.3, true) end
+end
+
+local passed = {} -- loc -> true once the player went through its entrance
+local AT_ENTRANCE = 20 -- yards
+
+-- where to walk first for a book place: its entrance (a cave) until the player is inside, then the place itself
+function ns.NextPoint(loc)
+  local door = loc.entrance
+  if not door then return loc end
+  local goal, gate = ns.LocWorld(loc), ns.LocWorld(door)
+  local cont, px, py = ns.PlayerWorldPos()
+  if not (goal and gate) then return loc end
+  if cont ~= goal.cont then passed[loc] = nil return door end
+  local function dist(a, x, y) return math.sqrt((a.x - x) ^ 2 + (a.y - y) ^ 2) end
+  if dist(goal, px, py) > dist(goal, gate.x, gate.y) + 2 * AT_ENTRANCE then
+    passed[loc] = nil -- too far away to be inside
+  elseif IsIndoors() or dist(gate, px, py) <= AT_ENTRANCE then
+    passed[loc] = true
+  end
+  return passed[loc] and loc or door
 end
 
 -- Startup ----------------------------------------------------------------

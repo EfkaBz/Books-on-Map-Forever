@@ -165,6 +165,7 @@ function ns.FillPinTooltip(tt, p, gamepad)
   tt:AddLine(("%s  (%.1f, %.1f)"):format(p.loc[4], p.loc[2], p.loc[3]), 1, 1, 1)
   if p.step then tt:AddLine(L["Route step %d"]:format(p.step), 0.4, 0.8, 1) end
   tt:AddLine(L["Books: %d/%d"]:format(ns.CountDone(), #BOOKS), 0.7, 0.7, 0.7)
+  ns.AddWarning(p.book, tt)
   ns.AddGroupTooltip(p.book, tt)
   ns.AddAltsTooltip(p.book, tt)
   if gamepad then
