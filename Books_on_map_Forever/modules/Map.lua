@@ -20,6 +20,8 @@ local function pinLevel(canvas)
   return level
 end
 
+ns.MapPinLevel = pinLevel -- (modules/Exploration.lua: its pins go just under the books)
+
 local function canvasScale()
   local scale = WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer:GetCanvasScale() or 1
   if not scale or scale <= 0 then scale = 1 end

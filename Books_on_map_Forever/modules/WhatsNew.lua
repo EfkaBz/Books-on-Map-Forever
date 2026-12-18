@@ -18,17 +18,17 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Book_09", "Detect my books",
-    "This button replaces Show all: it checks off the books you handed in or still own. Changing the whole list now asks first.",
+  { "INV_Misc_Spyglass_03", "Exploration companion",
+    "A new Exploration tab lists every zone with the areas you haven't discovered yet and your progress.",
     "good" },
-  { "INV_Scroll_09", "Secrets of the Dreamers",
-    "The pin is now on the book itself, inside the Wailing Caverns. The arrow takes you to the cave entrance first.",
+  { "Ability_Tracking", "Built-in guide",
+    "Explore my zone or Nearest area opens a guide with an arrow and the distance. No other addon needed.",
     "ring" },
-  { "INV_Misc_Note_01", "Quieter updates",
-    "This window no longer opens by itself after an update. You can turn it back on in the settings.",
+  { "INV_Misc_Map_01", "Areas on the map",
+    "Tick the option to mark the undiscovered areas on the map. The guide's next area always shows in gold.",
     "gold" },
-  { "INV_Misc_Gear_01", "Lighter",
-    "The addon creates far less temporary memory, and the minimap pins are only redrawn when something changes.",
+  { "INV_Misc_Note_01", "Discovery alerts",
+    "A card for each new area and for each zone fully explored, with your progress.",
     "fill1" },
 }
 

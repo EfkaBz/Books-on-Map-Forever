@@ -585,6 +585,7 @@ local function create()
   ns.CreateHistoryTab(f)
   ns.CreateAltsTab(f)
   ns.CreateGuildTab(f)
+  ns.CreateExploreTab(f)
 
   f:HookScript("OnShow", ns.RefreshOptions)
   f:Hide()

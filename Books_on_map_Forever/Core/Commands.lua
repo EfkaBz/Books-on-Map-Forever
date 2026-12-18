@@ -69,6 +69,11 @@ SlashCmdList.BOOKSONMAP = function(msg)
     ns.ShowWhatsNew()
   elseif cmd == "history" or cmd == "alts" or cmd == "guild" or cmd == "rewards" or cmd == "group" then
     ns.OpenTab(cmd)
+  elseif cmd == "explore" or cmd == "explo" then
+    if rest == "next" then ns.GoToNearestArea()
+    elseif rest == "guide" then ns.GuideZone()
+    elseif rest == "debug" then ns.ExploreDebug()
+    else ns.OpenTab("explore") end
   elseif cmd == "version" then
     ns.VersionCommand(rest)
   elseif cmd == "bug" then
@@ -91,6 +96,6 @@ SlashCmdList.BOOKSONMAP = function(msg)
   elseif cmd == "" then
     ns.ToggleOptions()
   else
-    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | new | history | alts | guild | version [on|off] | bug | reset | ids"])
+    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | new | explore [next|guide] | history | alts | guild | version [on|off] | bug | reset | ids"])
   end
 end

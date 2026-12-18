@@ -14,7 +14,7 @@ local FEATURES = {
   { "Ability_Tracking", "Optimized route", "Your missing books in the best order, with an arrow and Shortest Path or TomTom." },
   { "Ability_Warrior_BattleShout", "Group mode", "See which books your group members still need and help them." },
   { "INV_Jewelry_Ring_03", "Rewards", "Track the necklace (10), the ring (20), the bow, crest or light (25) and the necklace or shield (35)." },
-  { "INV_Misc_Note_01", "New in this version", "Now in 10 languages: pick yours at the top of the window." },
+  { "INV_Misc_Spyglass_03", "Exploration", "Every area you haven't discovered yet, zone by zone, with a guide to reach it." },
 }
 
 local COMMANDS = {
@@ -22,6 +22,7 @@ local COMMANDS = {
   { "/bom next", "nearest book" },
   { "/bom route", "optimized route" },
   { "/bom share", "share in chat" },
+  { "/bom explore", "exploration" },
   { "/bom welcome", "this page" },
 }
 

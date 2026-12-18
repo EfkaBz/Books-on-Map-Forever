@@ -29,6 +29,7 @@ function ns.InitBroker()
       local nearest = ns.NearestText()
       if nearest then tt:AddDoubleLine(L["Nearest:"], nearest, 0.36, 0.78, 1, 1, 1, 1) end
       ns.AddGroupProgressTooltip(tt)
+      ns.AddExploreTooltip(tt)
       tt:AddLine(L["Left-click: open book list"], 0.5, 1, 0.5)
       tt:AddLine(L["Right-click: toggle map icons"], 0.5, 1, 0.5)
     end,
