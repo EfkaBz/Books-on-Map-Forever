@@ -377,3 +377,6 @@ L["Discovery alerts"] = "Avvisi di scoperta"
 L["A card for each new area and for each zone fully explored, with your progress."] = "Una scheda per ogni nuova area e per ogni zona esplorata del tutto, con i tuoi progressi."
 L["Every area you haven't discovered yet, zone by zone, with a guide to reach it."] = "Ogni area non ancora scoperta, zona per zona, con una guida per raggiungerla."
 L["exploration"] = "esplorazione"
+-- 2.5.1
+L["Bug fix"] = "Correzione"
+L["Exploration no longer shows an error when a system message arrives in combat or in a dungeon."] = "L'esplorazione non mostra più un errore quando arriva un messaggio di sistema in combattimento o in un dungeon."

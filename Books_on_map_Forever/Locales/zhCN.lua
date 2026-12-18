@@ -377,3 +377,6 @@ L["Discovery alerts"] = "发现提示"
 L["A card for each new area and for each zone fully explored, with your progress."] = "每发现一个新地点、每完全探索一个区域，都会弹出卡片并显示进度。"
 L["Every area you haven't discovered yet, zone by zone, with a guide to reach it."] = "按区域列出所有尚未发现的地点，并引导你前往。"
 L["exploration"] = "探索"
+-- 2.5.1
+L["Bug fix"] = "错误修复"
+L["Exploration no longer shows an error when a system message arrives in combat or in a dungeon."] = "在战斗中或地下城里收到系统消息时，探索功能不再报错。"

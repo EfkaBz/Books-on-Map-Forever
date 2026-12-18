@@ -377,3 +377,6 @@ L["Discovery alerts"] = "발견 알림"
 L["A card for each new area and for each zone fully explored, with your progress."] = "새 장소를 발견하거나 지역 탐험을 완료할 때마다 진행도와 함께 카드가 표시됩니다."
 L["Every area you haven't discovered yet, zone by zone, with a guide to reach it."] = "아직 발견하지 않은 모든 장소를 지역별로, 길안내와 함께."
 L["exploration"] = "탐험"
+-- 2.5.1
+L["Bug fix"] = "버그 수정"
+L["Exploration no longer shows an error when a system message arrives in combat or in a dungeon."] = "전투 중이나 던전에서 시스템 메시지가 와도 탐험 기능에서 더 이상 오류가 나지 않습니다."

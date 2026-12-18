@@ -884,8 +884,13 @@ end
 local discoveredPatterns
 
 -- remembers the areas of the player's zone with that name as discovered; true when one is new
+-- a text the addon may read: the game hands out "secret" ones (in combat, in instances) that can't be compared
+local function readable(v)
+  return type(v) == "string" and not (issecretvalue and issecretvalue(v))
+end
+
 local function markDiscovered(name)
-  if type(name) ~= "string" or name == "" or not C_Map.GetAreaInfo then return false end
+  if not readable(name) or name == "" or not C_Map.GetAreaInfo then return false end
   local mapID = ns.PlayerZone()
   local new = false
   for _, e in ipairs(mapID and DATA[mapID] or {}) do
@@ -904,7 +909,7 @@ end
 
 -- the game's discovery message
 local function onDiscoveredMessage(msg)
-  if type(msg) ~= "string" then return false end
+  if not readable(msg) then return false end
   -- (the experience one first: the plain one would match it too, the experience in the name)
   discoveredPatterns = discoveredPatterns
     or { formatPattern(ERR_ZONE_EXPLORED_XP) or false, formatPattern(ERR_ZONE_EXPLORED) or false }
@@ -926,7 +931,7 @@ function ns.ExploreDebug()
   if not mapID then print(ns.PREFIX .. "no zone (map " .. tostring(C_Map.GetBestMapForUnit("player")) .. ")") return end
   local textures = exploredTextures(mapID)
   print(ns.PREFIX .. ("%s (%d): %d explored art pieces, subzone \"%s\""):format(mapName(mapID), mapID, #textures,
-    GetSubZoneText and GetSubZoneText() or "?"))
+    readable(GetSubZoneText and GetSubZoneText()) and GetSubZoneText() or "?"))
   local used = {}
   for _, e in ipairs(DATA[mapID]) do
     for j, t in ipairs(textures) do

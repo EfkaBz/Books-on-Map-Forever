@@ -27,8 +27,8 @@ local NEWS = {
   { "INV_Misc_Map_01", "Areas on the map",
     "Tick the option to mark the undiscovered areas on the map. The guide's next area always shows in gold.",
     "gold" },
-  { "INV_Misc_Note_01", "Discovery alerts",
-    "A card for each new area and for each zone fully explored, with your progress.",
+  { "INV_Misc_Wrench_01", "Bug fix",
+    "Exploration no longer shows an error when a system message arrives in combat or in a dungeon.",
     "fill1" },
 }
 
