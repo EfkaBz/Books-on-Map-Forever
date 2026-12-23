@@ -159,6 +159,20 @@ local function pruneDone()
   return #route ~= n
 end
 
+-- true when a book to collect isn't in the route (unticked since it was built)
+local function missesBook()
+  local inRoute = {}
+  for _, s in ipairs(route) do inRoute[s.book] = true end
+  for _, b in ipairs(BOOKS) do
+    if eligible(b) and not inRoute[b] then
+      for _, loc in ipairs(b.locs) do
+        if ns.LocWorld(loc) then return true end
+      end
+    end
+  end
+  return false
+end
+
 -- Tracker (next book, distance, arrow) -----------------------------------
 local function updateTracker()
   local s = route[1]
@@ -267,7 +281,7 @@ function ns.RefreshRoute(rebuild, nearestFirst)
   if not ns.db or not ns.db.routeOn then return end
   tracker = tracker or createTracker()
   local changed = true
-  if rebuild or not route[1] or ns.IsDone(route[1].book) then
+  if rebuild or not route[1] or ns.IsDone(route[1].book) or missesBook() then
     ns.BuildRoute(nearestFirst)
   else
     changed = pruneDone() -- a book further along was collected first

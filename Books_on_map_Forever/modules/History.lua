@@ -57,6 +57,7 @@ local function fmtAgo(t)
   if days == 1 then return L["yesterday"] end
   return L["%d days ago"]:format(days)
 end
+ns.FormatAgo = fmtAgo
 
 local function fmtLength(sec)
   local m = math.floor((sec or 0) / 60)

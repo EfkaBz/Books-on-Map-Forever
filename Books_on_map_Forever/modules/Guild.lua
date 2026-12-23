@@ -108,13 +108,6 @@ local function onMessage(msg, sender)
 end
 
 -- Panel --------------------------------------------------------------------
-local function fmtAgo(t)
-  local days = math.floor((time() - (t or 0)) / 86400)
-  if days <= 0 then return L["today"] end
-  if days == 1 then return L["yesterday"] end
-  return L["%d days ago"]:format(days)
-end
-
 local rows = {}
 local function createRow(content, width)
   local row = CreateFrame("Frame", nil, content)
@@ -176,7 +169,7 @@ local function createRow(content, width)
         break
       end
     end
-    GameTooltip:AddLine(self.isOnline and L["online"] or L["Last news: %s"]:format(fmtAgo(e.seen)), 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(self.isOnline and L["online"] or L["Last news: %s"]:format(ns.FormatAgo(e.seen or 0)), 0.6, 0.6, 0.6)
     if e.v then GameTooltip:AddLine("v" .. e.v, 0.5, 0.5, 0.5) end
     GameTooltip:Show()
   end)

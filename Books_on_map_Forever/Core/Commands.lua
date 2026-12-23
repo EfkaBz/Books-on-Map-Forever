@@ -6,13 +6,15 @@ local BOOKS = ns.BOOKS
 local SHARE_CHANNELS = { group = true, party = "PARTY", raid = "RAID", guild = "GUILD", say = "SAY" }
 local NEXT_REWARD = { [10] = "necklace", [20] = "ring", [25] = "bow, crest or light", [35] = "necklace or shield" }
 
+local sendChat = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
+
 -- /bom share [group|guild|say] [missing]: progress (and the missing books) in chat, plain text
 local function share(rest)
   local where, missing = rest:match("^(%S*)%s*(%S*)$")
   if where == "missing" then where, missing = "", "missing" end
   local channel = SHARE_CHANNELS[where]
   if channel == true or not channel then
-    channel = IsInRaid() and "RAID" or IsInGroup() and "PARTY" or (where == "" and IsInGuild() and "GUILD")
+    channel = ns.GroupChannel() or (where == "" and IsInGuild() and "GUILD")
   end
   if channel == "GUILD" and not IsInGuild() then channel = nil end
   if not channel then print(ns.PREFIX .. L["not in a group or a guild: /bom share say"]) return end
@@ -25,7 +27,7 @@ local function share(rest)
       break
     end
   end
-  SendChatMessage(msg, channel)
+  sendChat(msg, channel)
 
   if missing == "missing" and done < #BOOKS then
     local line = L["Missing:"]
@@ -33,11 +35,11 @@ local function share(rest)
       if not ns.IsDone(b) then
         -- "[name]": a link for the players who have the addon
         local text = ns.BookChatText(b)
-        if #line + #text + 2 > 250 then SendChatMessage((line:gsub(",$", "")), channel); line = "" end
+        if #line + #text + 2 > 250 then sendChat((line:gsub(",$", "")), channel); line = "" end
         line = line .. (line == "" and "" or " ") .. text .. ","
       end
     end
-    SendChatMessage((line:gsub(",$", "")), channel)
+    sendChat((line:gsub(",$", "")), channel)
   end
 end
 
@@ -73,6 +75,7 @@ SlashCmdList.BOOKSONMAP = function(msg)
     if rest == "next" then ns.GoToNearestArea()
     elseif rest == "guide" then ns.GuideZone()
     elseif rest == "debug" then ns.ExploreDebug()
+    elseif rest == "reset" then ns.ExploreReset()
     else ns.OpenTab("explore") end
   elseif cmd == "version" then
     ns.VersionCommand(rest)
@@ -96,6 +99,6 @@ SlashCmdList.BOOKSONMAP = function(msg)
   elseif cmd == "" then
     ns.ToggleOptions()
   else
-    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | new | explore [next|guide] | history | alts | guild | version [on|off] | bug | reset | ids"])
+    print(ns.PREFIX .. L["/bom (options) | list | next | recalc | share [group|guild|say] [missing] | done N | undo N | route [list|guide|tomtom] | toggle | minimap | welcome | new | explore [next|guide|reset] | history | alts | guild | version [on|off] | bug | reset | ids"])
   end
 end

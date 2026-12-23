@@ -18,18 +18,18 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Spyglass_03", "Exploration companion",
-    "A new Exploration tab lists every zone with the areas you haven't discovered yet and your progress.",
+  { "Ability_Mount_Wyvern_01", "Flights and exploration",
+    "Areas you fly over no longer count as discovered. /bom explore reset forgets the ones counted by mistake.",
     "good" },
-  { "Ability_Tracking", "Built-in guide",
-    "Explore my zone or Nearest area opens a guide with an arrow and the distance. No other addon needed.",
-    "ring" },
-  { "INV_Misc_Map_01", "Areas on the map",
-    "Tick the option to mark the undiscovered areas on the map. The guide's next area always shows in gold.",
-    "gold" },
-  { "INV_Misc_Wrench_01", "Bug fix",
-    "Exploration no longer shows an error when a system message arrives in combat or in a dungeon.",
+  { "INV_Misc_Wrench_01", "Game pop-ups",
+    "After opening the bug report window, typing the word to delete an item works again.",
     "fill1" },
+  { "Ability_Tracking", "Steadier routes",
+    "A book you uncheck goes back into the route, and the book route no longer replaces the exploration guide in Shortest Path.",
+    "ring" },
+  { "Ability_Warrior_BattleShout", "Groups made by the game",
+    "Group mode and /bom share now work in groups made by the game, such as battlegrounds.",
+    "gold" },
 }
 
 local frame

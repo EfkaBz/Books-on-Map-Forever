@@ -146,13 +146,14 @@ local function missing(mapID)
 end
 
 -- Discoveries ----------------------------------------------------------------
-local function notify(mapID, e)
+-- last: the zone's last discovery of this scan (a zone completed by several at once gets one card)
+local function notify(mapID, e, last)
   if ns.db.noExploreToasts then return end
   local n, total = ns.ExploreZoneCount(mapID)
   local open = function() ns.OpenTab("explore") end
   ns.ShowToast("nearby", ICON, L["Area discovered!"], entryName(e),
     L["%s: %d/%d areas"]:format(mapName(mapID), n, total), nil, open)
-  if n == total then
+  if last and n == total then
     PlaySoundFile(ns.COMPLETION_SOUND, "Master")
     local _, _, zonesDone, zones = ns.ExploreTotals()
     ns.ShowToast("news", ICON, L["Zone fully explored!"], mapName(mapID),
@@ -177,7 +178,9 @@ local function rescan(withCards)
   local first = not scanned
   scanned = true
   if withCards and not first and #found > 0 and #found <= FLOOD then
-    for _, f in ipairs(found) do notify(f[1], f[2]) end
+    for i, f in ipairs(found) do
+      notify(f[1], f[2], not found[i + 1] or found[i + 1][1] ~= f[1]) -- (found is grouped by zone)
+    end
   end
   ns.RefreshExploreMap()
   ns.RefreshExplorePanel()
@@ -920,9 +923,25 @@ local function onDiscoveredMessage(msg)
   return false
 end
 
--- standing in an area means it was discovered: its name is the subzone text
+-- standing in an area means it was discovered: its name is the subzone text. Not on a flight path nor dead: the
+-- game discovers nothing then
 local function markHere()
+  if (UnitOnTaxi and UnitOnTaxi("player")) or UnitIsDeadOrGhost("player") then return false end
   return markDiscovered(GetSubZoneText and GetSubZoneText())
+end
+
+-- /bom explore reset: forgets the areas the addon remembered by itself (older versions also took the ones flown
+-- over); those the game knows as explored stay
+function ns.ExploreReset()
+  if not scanned then return end
+  ns.db.discovered = nil
+  markHere()
+  rescan()
+  local mapID = ns.PlayerZone()
+  if mapID then
+    local n, total = ns.ExploreZoneCount(mapID)
+    print(ns.PREFIX .. L["%s: %d/%d areas"]:format(mapName(mapID), n, total))
+  end
 end
 
 -- /bom explore debug: what the game says of the player's zone, for a bug report
@@ -960,8 +979,18 @@ function ns.InitExploration()
   f:RegisterEvent("ZONE_CHANGED")
   f:RegisterEvent("ZONE_CHANGED_INDOORS")
   f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+  -- back on foot or alive: the area there counts again
+  f:RegisterEvent("PLAYER_CONTROL_GAINED")
+  f:RegisterEvent("PLAYER_ALIVE")
+  f:RegisterEvent("PLAYER_UNGHOST")
+  local LANDED = { PLAYER_CONTROL_GAINED = true, PLAYER_ALIVE = true, PLAYER_UNGHOST = true }
   local pending, withCards = false, false
-  f:SetScript("OnEvent", function(_, event, a1, a2)
+  local onEvent
+  function onEvent(_, event, a1, a2)
+    if LANDED[event] then -- (the flight or the death is only over a moment later)
+      C_Timer.After(1, function() onEvent(nil, "ZONE_CHANGED") end)
+      return
+    end
     local new
     if event == "UI_INFO_MESSAGE" or event == "CHAT_MSG_SYSTEM" then
       new = onDiscoveredMessage(event == "UI_INFO_MESSAGE" and a2 or a1)
@@ -980,5 +1009,6 @@ function ns.InitExploration()
       withCards = false
       rescan(cards)
     end)
-  end)
+  end
+  f:SetScript("OnEvent", onEvent)
 end

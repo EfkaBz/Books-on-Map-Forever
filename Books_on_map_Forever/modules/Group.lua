@@ -36,8 +36,11 @@ end
 ns.PlayerFullName = function() return unitFullName("player") end
 
 local function channel()
+  -- (a group made by the game, e.g. a battleground: PARTY and RAID don't reach it)
+  if LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
   if IsInRaid() then return "RAID" elseif IsInGroup() then return "PARTY" end
 end
+ns.GroupChannel = channel
 
 local function send(msg)
   local ch = channel()

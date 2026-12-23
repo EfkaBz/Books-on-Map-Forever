@@ -30,7 +30,7 @@ local function addTomTom(loc, title)
   TomTom:AddWaypoint(loc[1], loc[2] / 100, loc[3] / 100, { title = title })
 end
 
--- our last journey in Shortest Path was the whole route, not one book
+-- our last journey in Shortest Path was the whole book route, not one book nor the exploration guide's areas
 local guidingRoute = false
 
 -- name of the addon that will receive a single waypoint, or nil when none is installed
@@ -120,7 +120,7 @@ end
 -- true when Shortest Path took the route
 local function startRoute(api, route)
   if api and api.NavigateRoute(ADDON, routeStops(route)) then
-    guidingRoute = true
+    guidingRoute = route == ns.GetRoute()
     return true
   end
   return false

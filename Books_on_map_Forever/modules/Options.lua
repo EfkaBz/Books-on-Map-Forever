@@ -45,13 +45,12 @@ StaticPopupDialogs.BOOKSONMAPFOREVER_BUG = {
     box:SetText(ns.DISCORD)
     box:HighlightText()
     box:SetFocus()
-    -- typing can't change the link
-    box:SetScript("OnTextChanged", function(b) if b:GetText() ~= ns.DISCORD then b:SetText(ns.DISCORD); b:HighlightText() end end)
   end,
-  OnHide = function(self)
-    lowerPopup(self)
-    local box = self.editBox or self.EditBox or (self.GetEditBox and self:GetEditBox())
-    box:SetScript("OnTextChanged", nil)
+  OnHide = lowerPopup,
+  -- typing can't change the link (through the dialog's own hook: the edit box is shared with the game's popups, a
+  -- script set on it would break theirs, e.g. the word to type before deleting an item)
+  EditBoxOnTextChanged = function(b)
+    if b:GetText() ~= ns.DISCORD then b:SetText(ns.DISCORD); b:HighlightText() end
   end,
   EditBoxOnEnterPressed = function(self) self:GetParent():Hide() end,
   EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
@@ -499,7 +498,10 @@ local function create()
   f.showAll = settingCheck(L["Show on the map"], -14, function(self)
     ns.db.hidden = not self:GetChecked(); ns.Refresh()
   end, BESIDE_SLIDER)
-  f.size = sizeSlider(-26, 10, 40, "Map icon size: %d", "pinSize", ns.DEFAULT_PIN_SIZE, ns.RefreshMap)
+  f.size = sizeSlider(-26, 10, 40, "Map icon size: %d", "pinSize", ns.DEFAULT_PIN_SIZE, function()
+    ns.RefreshMap()
+    ns.RefreshExploreMap() -- (its pins follow the same size)
+  end)
 
   f.showMinimap = settingCheck(L["Show books on the minimap"], -52, function(self)
     ns.db.hideMinimapPins = not self:GetChecked() or nil; ns.RefreshMinimapPins()
