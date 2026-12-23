@@ -91,6 +91,7 @@ You can use `/bom` or `/books`.
 | `/bom explore` | Open the Exploration tab |
 | `/bom explore next` | Guide to the nearest undiscovered area |
 | `/bom explore guide` | Guide through every undiscovered area of your zone |
+| `/bom explore reset` | Forget the areas counted as discovered by mistake (flown over before 2.5.2) |
 | `/bom history`, `alts`, `guild`, `group`, `rewards` | Open that tab |
 | `/bom new` | Show what's new in this version |
 | `/bom welcome` | Open the welcome page again |
@@ -180,6 +181,7 @@ Vous pouvez utiliser `/bom` ou `/books`.
 | `/bom explore` | Ouvrir l'onglet Exploration |
 | `/bom explore next` | Guider jusqu'à la sous-zone non découverte la plus proche |
 | `/bom explore guide` | Guider à travers toutes les sous-zones non découvertes de votre zone |
+| `/bom explore reset` | Oublier les sous-zones comptées comme découvertes par erreur (survolées avant la 2.5.2) |
 | `/bom history`, `alts`, `guild`, `group`, `rewards` | Ouvrir cet onglet |
 | `/bom new` | Voir les nouveautés de cette version |
 | `/bom welcome` (ou `/bom bvn`) | Rouvrir la page d'accueil |
