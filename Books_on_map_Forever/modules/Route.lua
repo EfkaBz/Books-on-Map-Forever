@@ -126,10 +126,28 @@ function ns.NearestText()
   return ("%s - %s"):format(b.name, same and L["%d yd"]:format(math.floor(d)) or L["other continent"])
 end
 
+-- why no book is left to go to: all collected, the others skipped, or no known place
+local function nothingLeftText()
+  if ns.CountDone() >= #BOOKS then return L["Every book has been collected."] end
+  for _, b in ipairs(BOOKS) do
+    if skipped[b.key] and not ns.IsDone(b) then return L["Remaining books skipped."], true end
+  end
+  return L["location unknown"]
+end
+
 -- /bom next: prints the nearest book, waypoint (Shortest Path or TomTom, else opens the map there)
 function ns.GoToNearest()
   local b, loc, d, same = ns.NearestBook()
-  if not b then print(ns.PREFIX .. L["Every book has been collected."]) return end
+  if not b then
+    local text, hasSkipped = nothingLeftText()
+    if ns.CountDone() < #BOOKS and not playerPos() then
+      text = L["Your position is unknown here (e.g. in a dungeon)."]
+    elseif hasSkipped then
+      text = text .. " /bom recalc"
+    end
+    print(ns.PREFIX .. text)
+    return
+  end
   print(ns.PREFIX .. L["nearest book: %s - %s (%.1f, %.1f), %s"]:format(b.name, loc[4], loc[2], loc[3],
     same and L["%d yd"]:format(math.floor(d)) or L["other continent"]))
   if not ns.Waypoint(loc, b.name) then
@@ -178,7 +196,7 @@ local function updateTracker()
   local s = route[1]
   if not s then
     tracker.name:SetText(L["Route finished!"])
-    tracker.where:SetText(L["Every book has been collected."])
+    tracker.where:SetText((nothingLeftText()))
     tracker.dist:SetText("")
     tracker.arrow:Hide()
     return

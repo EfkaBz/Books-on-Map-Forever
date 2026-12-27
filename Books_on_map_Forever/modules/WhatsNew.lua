@@ -18,18 +18,9 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "Ability_Mount_Wyvern_01", "Flights and exploration",
-    "Areas you fly over no longer count as discovered. /bom explore reset forgets the ones counted by mistake.",
-    "good" },
-  { "INV_Misc_Wrench_01", "Game pop-ups",
-    "After opening the bug report window, typing the word to delete an item works again.",
+  { "INV_Misc_Wrench_01", "Bug fix",
+    "/bom next and the route window no longer say every book is collected when you are in a dungeon or have skipped the remaining books.",
     "fill1" },
-  { "Ability_Tracking", "Steadier routes",
-    "A book you uncheck goes back into the route, and the book route no longer replaces the exploration guide in Shortest Path.",
-    "ring" },
-  { "Ability_Warrior_BattleShout", "Groups made by the game",
-    "Group mode and /bom share now work in groups made by the game, such as battlegrounds.",
-    "gold" },
 }
 
 local frame
