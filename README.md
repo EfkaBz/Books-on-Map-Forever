@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="Books_on_map_Forever/adds/Book_on_map_forever.png" alt="Books on Map Forever" width="320">
+  <img src="screenshots/logo.png" alt="Books on Map Forever" width="320">
 </p>
 
 <h1 align="center">Books on map (Forever)</h1>
 
 <p align="center">
-  <strong>Find every library book in WoW Forever, and every area you haven't discovered yet.</strong><br>
-  <em>Trouvez tous les livres de la bibliothèque de WoW Forever, et chaque sous-zone pas encore découverte.</em>
+  <strong>Every library book of WoW Forever on your map, with a route, a guide for every race and a hardcore mode.</strong><br>
+  <em>Tous les livres de la bibliothèque de WoW Forever sur votre carte, avec une route, un guide par race et un mode hardcore.</em>
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#français">Français</a>
+  <a href="#english">English</a> · <a href="#français">Français</a> · <a href="https://www.curseforge.com/wow/addons/books-on-map-forever">CurseForge</a> · <a href="https://discord.com/invite/2WXxyC84NJ">Discord</a>
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 ## English
 
-Books on map shows every library book on your world map and minimap, checks them off as you collect them, and tracks your progress toward the library rewards. Since version 2.5.0, it is also an exploration companion: it lists the areas you haven't discovered yet in every zone and guides you there.
+Books on map shows every library book on your world map and minimap, checks them off as you collect them, and tracks your progress toward the library rewards. It is also an exploration companion: it lists the areas you haven't discovered yet in every zone and guides you there.
+
+**Version 3.0.0** brings an all-new interface, a hardcore mode, a guide for every race and an animated first launch.
 
 ### Features
 
-- **New interface (3.0.0):** one window with a menu, your books as cards, a progress ring, your next reward, and a search by book or place.
-- **Hardcore mode (3.0.0):** detected on a hardcore realm or chosen in the settings, with its own colors, one to three skulls on the dangerous books, an advised level for each one and a safer order.
-- **Race guides (3.0.0):** Alliance, Horde and every race, Skyborne included, in normal and in hardcore mode.
-- **First launch (3.0.0):** choose your faction and your mode in an animated window, once for each new character.
+- **New interface:** one window with a menu, your books as cards, a progress ring, your next reward, and a search by book or place. It always opens on your books, and Escape closes it.
+- **Hardcore mode:** detected on a hardcore realm or chosen in the settings, with its own colors, one to three skulls on the dangerous books, an advised level for each one and a safer order.
+- **Race guides:** Alliance, Horde and every race, Skyborne included, in normal and in hardcore mode.
+- **First launch:** choose your faction and your mode in an animated window, once for each new character.
 - **Map and minimap:** every book at its exact location.
 - **Automatic detection:** books in your bags and books handed in to the library are checked off automatically.
 - **Optimized route:** a tracker with an arrow and the distance to your next missing book, with optional Shortest Path guidance or TomTom waypoints.
@@ -71,6 +73,7 @@ Copy the `Books_on_map_Forever` folder into `Interface\AddOns`, then restart the
 
 | Where | Action | Result |
 |---|---|---|
+| Map or minimap icon | Click | Open the actions of that book |
 | Map or minimap icon | Shift-click | Mark the book as collected |
 | Map or minimap icon | Right-click | Guide with Shortest Path, or add a TomTom waypoint |
 | Book list | Click | Open the map at the book's location |
@@ -109,6 +112,7 @@ You can use `/bom` or `/books`.
 | `/bom intro` | Play the introduction again |
 | `/bom new` | Show what's new in this version |
 | `/bom welcome` | Open the welcome page again |
+| `/bom version [on\|off]` | Show your version, or turn the new version message on or off |
 | `/bom test` | Preview the reward goal and nearby alerts |
 | `/bom bug` | Get the link to report a bug on Discord |
 | `/bom reset` | Reset your list |
@@ -133,14 +137,18 @@ Copyright (c) 2026 Daeler. All rights reserved. The libraries in the `Libs` fold
 
 ## Français
 
-Books on map affiche tous les livres de la bibliothèque sur la carte du monde et la minimap, les coche quand vous les ramassez et suit votre progression vers les récompenses de la bibliothèque. Depuis la version 2.5.0, c'est aussi un compagnon d'exploration : il liste les sous-zones pas encore découvertes de chaque zone et vous y guide.
+Books on map affiche tous les livres de la bibliothèque sur la carte du monde et la minimap, les coche quand vous les ramassez et suit votre progression vers les récompenses de la bibliothèque. C'est aussi un compagnon d'exploration : il liste les sous-zones pas encore découvertes de chaque zone et vous y guide.
+
+**La version 3.0.0** apporte une toute nouvelle interface, un mode hardcore, un guide pour chaque race et un premier lancement animé.
+
+Les captures d'écran sont [plus haut](#screenshots).
 
 ### Fonctionnalités
 
-- **Nouvelle interface (3.0.0) :** une seule fenêtre avec un menu, vos livres en cartes, un anneau de progression, votre prochaine récompense et une recherche par livre ou par lieu.
-- **Mode hardcore (3.0.0) :** détecté sur un royaume hardcore ou choisi dans les réglages, avec ses propres couleurs, un à trois crânes sur les livres dangereux, un niveau conseillé pour chacun et un ordre plus sûr.
-- **Guides par race (3.0.0) :** Alliance, Horde et chaque race, Skyborne compris, en normal et en hardcore.
-- **Premier lancement (3.0.0) :** choisissez votre faction et votre mode dans une fenêtre animée, une fois pour chaque nouveau personnage.
+- **Nouvelle interface :** une seule fenêtre avec un menu, vos livres en cartes, un anneau de progression, votre prochaine récompense et une recherche par livre ou par lieu. Elle s'ouvre toujours sur vos livres, et Échap la ferme.
+- **Mode hardcore :** détecté sur un royaume hardcore ou choisi dans les réglages, avec ses propres couleurs, un à trois crânes sur les livres dangereux, un niveau conseillé pour chacun et un ordre plus sûr.
+- **Guides par race :** Alliance, Horde et chaque race, Skyborne compris, en normal et en hardcore.
+- **Premier lancement :** choisissez votre faction et votre mode dans une fenêtre animée, une fois pour chaque nouveau personnage.
 - **Carte et minimap :** chaque livre à son emplacement exact.
 - **Détection automatique :** les livres dans vos sacs et ceux rendus à la bibliothèque sont cochés tout seuls.
 - **Route optimisée :** un suivi avec une flèche et la distance jusqu'au prochain livre manquant, avec un guidage Shortest Path ou des points TomTom en option.
@@ -170,6 +178,7 @@ Copiez le dossier `Books_on_map_Forever` dans `Interface\AddOns`, puis relancez 
 
 | Où | Action | Résultat |
 |---|---|---|
+| Icône sur la carte ou la minimap | Clic | Ouvrir les actions de ce livre |
 | Icône sur la carte ou la minimap | Maj+clic | Marquer le livre comme ramassé |
 | Icône sur la carte ou la minimap | Clic droit | Guider avec Shortest Path, ou ajouter un point TomTom |
 | Liste des livres | Clic | Ouvrir la carte à l'emplacement du livre |
@@ -208,6 +217,7 @@ Vous pouvez utiliser `/bom` ou `/books`.
 | `/bom intro` | Revoir l'introduction |
 | `/bom new` | Voir les nouveautés de cette version |
 | `/bom welcome` (ou `/bom bvn`) | Rouvrir la page d'accueil |
+| `/bom version [on\|off]` | Afficher votre version, ou activer ou couper le message de nouvelle version |
 | `/bom test` | Prévisualiser les alertes de palier et de proximité |
 | `/bom bug` | Obtenir le lien pour signaler un bug sur Discord |
 | `/bom reset` | Réinitialiser votre liste |
