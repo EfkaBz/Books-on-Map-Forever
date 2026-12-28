@@ -44,6 +44,24 @@ end
 
 -- shows the selected panel; the tabs sit on the right edge of the window, or of the open panel
 local function layout()
+  if not window then return end
+  if ns.db.sideTab and not ns.ModuleOn(ns.db.sideTab) then ns.db.sideTab = nil end -- (its module is off)
+  if window.modern then -- default theme: the entries of the rail, one page at a time
+    local current = "books"
+    for _, tab in ipairs(tabs) do
+      tab.on = ns.ModuleOn(tab.id)
+      if ns.db.sideTab == tab.id then current = tab.id end
+    end
+    for _, tab in ipairs(tabs) do
+      if tab.id == current then window.title:SetText(tab.panel.pageTitle or "") end
+      if tab.id ~= current then tab.panel:Hide() end
+    end
+    for _, tab in ipairs(tabs) do
+      if tab.id == current and not tab.panel:IsShown() then tab.panel:Show() end
+    end
+    ns.LayoutNav(window, tabs, current)
+    return
+  end
   local anchor = window
   for _, tab in ipairs(tabs) do
     local open = ns.db.sideTab == tab.id
@@ -67,15 +85,23 @@ local function layout()
     b:SetBorderColor(S.Color(open and S.C.gold or S.C.trim))
     if not open then S.FadeTo(b.glow, 0, 0.2) end
   end
-  for i, tab in ipairs(tabs) do
-    tab.button:ClearAllPoints()
-    tab.button:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 6, -50 - (i - 1) * TAB_SPACING)
+  local n = 0
+  for _, tab in ipairs(tabs) do
+    local on = ns.ModuleOn(tab.id)
+    tab.button:SetShown(on)
+    if on then
+      tab.button:ClearAllPoints()
+      tab.button:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 6, -50 - n * TAB_SPACING)
+      n = n + 1
+    end
   end
 end
+ns.RefreshSideTabs = layout -- (a module turned on or off)
 
 -- empty panel (window background + title row) to the right of the window, slides out of it
 local panelCount = 0
 function ns.CreateSidePanel(f, title, width)
+  if f.modern then return ns.CreatePage(f, title) end
   -- named: the game's window template (Forever theme) names its parts after the window
   panelCount = panelCount + 1
   local p = S.Window("BooksOnMapForeverSidePanel" .. panelCount, f, width, 100, title)
@@ -84,6 +110,13 @@ function ns.CreateSidePanel(f, title, width)
   p.close:SetScript("OnClick", function() ns.db.sideTab = nil; layout() end)
   p:Hide()
   return p
+end
+
+-- forgets the tabs: the window is about to be built again (ns.RebuildWindow)
+function ns.ResetSideTabs()
+  for _, tab in ipairs(tabs) do tab.button:Hide(); tab.panel:Hide() end
+  tabs, window, panelCount = {}, nil, 0
+  if ns.ResetPages then ns.ResetPages() end
 end
 
 -- opens a side tab by its id (e.g. "rewards")
@@ -96,6 +129,27 @@ function ns.AddSideTab(f, id, icon, tooltipTitle, tooltipText, panel)
   window = f
   -- before the group tab, the rewards panel was a simple on/off
   if ns.db.showRewards then ns.db.sideTab, ns.db.showRewards = "rewards", nil end
+
+  if f.modern then
+    if #tabs == 0 then -- the first entry: the books
+      f.books.pageTitle = ns.L["Books"]
+      local b = ns.NavButton(f, "books", ns.L["Books"])
+      b:SetScript("OnClick", function() ns.db.sideTab = nil; layout() end)
+      tabs[1] = { id = "books", button = b, panel = f.books }
+    end
+    local b = ns.NavButton(f, id, tooltipTitle)
+    b:SetScript("OnClick", function() ns.db.sideTab = id; layout() end)
+    b:HookScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(tooltipTitle)
+      GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    tabs[#tabs + 1] = { id = id, button = b, panel = panel }
+    layout()
+    return
+  end
 
   local button = createButton(f, icon)
   button:SetScript("OnClick", function()

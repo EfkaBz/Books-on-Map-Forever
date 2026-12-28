@@ -4,9 +4,9 @@ local L = ns.L
 local BOOKS = ns.BOOKS
 local S = ns.Skin
 
-local WIDTH, HEIGHT = 470, 760
+local WIDTH, HEIGHT = 470, 660
 local ROW_H, HEADER_H = 36, 26
-local BESIDE_SLIDER = 225 -- width of a settings label on the same line as a size slider
+ns.WINDOW_W, ns.WINDOW_H = WIDTH, HEIGHT -- (the intro shrinks to this size)
 local GOAL_NECKLACE, GOAL_RING, GOAL_25, GOAL_35 = unpack(ns.GOALS)
 
 local SETS = {
@@ -14,6 +14,7 @@ local SETS = {
   { id = 35, label = "Level 35 set" },
   { id = 45, label = "Level 45 set" },
   { id = 60, label = "Level 60 set" },
+  { id = 0, level = 40, label = "Not confirmed (may not be lootable)" }, -- ns.EXTRA_BOOKS
 }
 
 local frame
@@ -111,10 +112,11 @@ end
 -- list layout: filtered rows are hidden, the rest stacked in their set's body, which is
 -- squeezed by its fold animation (h.foldShown: 1 open, 0 folded)
 layoutList = function()
+  if frame.modern then frame:LayoutList() return end
   local level = UnitLevel("player")
   local y = 0
   for _, h in ipairs(frame.headers) do
-    local visible = not ns.db.myLevelOnly or h.set <= level
+    local visible = not ns.db.myLevelOnly or h.level <= level
     h:SetShown(visible)
     h.body:SetShown(visible)
     if visible then
@@ -144,29 +146,13 @@ function ns.RefreshOptions()
   if not frame or not frame:IsShown() then return end
   local done = ns.CountDone()
 
-  frame.bar:SetMinMaxValues(0, #BOOKS)
-  frame.bar:SetValue(done)
-  frame.barText:SetText(L["%d / %d books"]:format(done, #BOOKS))
-  frame.placeGoals()
-  for _, m in ipairs(frame.goals) do
-    local col = done >= (m.goal or #BOOKS) and S.C.good or S.C.muted
-    m.text:SetTextColor(S.Color(col))
-    m.dot:SetVertexColor(S.Color(col))
-  end
+  if frame.modern then frame:RefreshHome(done) else frame.RefreshProgress(done) end
 
-  frame.showAll:SetChecked(not ns.db.hidden)
-  frame.size:SetValue(ns.db.pinSize or ns.DEFAULT_PIN_SIZE)
-  frame.showMinimap:SetChecked(not ns.db.hideMinimapPins)
-  frame.showButton:SetChecked(not ns.db.hideMinimap)
-  frame.toasts:SetChecked(not ns.db.noToasts)
-  frame.nearby:SetChecked(not ns.db.noNearby)
-  frame.newsPopup:SetChecked(ns.global.newsPopup)
-  frame.minimapSize:SetValue(ns.db.minimapPinSize or ns.DEFAULT_MINIMAP_PIN_SIZE)
   frame.lang.Refresh()
 
   for _, h in ipairs(frame.headers) do
     local n, total = 0, 0
-    for _, b in ipairs(BOOKS) do
+    for _, b in ipairs(ns.ALL_BOOKS) do
       if b.set == h.set then
         total = total + 1
         if ns.IsDone(b) then n = n + 1 end
@@ -177,7 +163,6 @@ function ns.RefreshOptions()
 
   frame.hideDone:SetChecked(ns.db.hideCollected)
   frame.myLevel:SetChecked(ns.db.myLevelOnly)
-  frame.groupBooks:SetChecked(not ns.db.hideGroupBooks)
 
   layoutList()
 
@@ -188,8 +173,10 @@ function ns.RefreshOptions()
     row.icon:SetAlpha(isDone and 0.5 or 1)
     row.name:SetTextColor(S.Color(isDone and S.C.muted or S.C.text))
   end
+  ns.RefreshSettings()
   ns.RefreshRewards()
   ns.RefreshGroupPanel()
+  if ns.RefreshGuides then ns.RefreshGuides() end
 end
 
 -- Rows -------------------------------------------------------------------
@@ -209,19 +196,21 @@ local function rowTooltip(self)
   GameTooltip:Show()
 end
 
-local function createRow(parent, b, y, width)
+-- cardH: a card of that height instead of a line of the list (default theme, Home.lua)
+local function createRow(parent, b, y, width, cardH)
   local row = CreateFrame("Button", nil, parent)
-  row:SetSize(width, ROW_H)
+  row:SetSize(width, cardH or ROW_H)
   row:SetPoint("TOPLEFT", 0, -y)
   row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row.book = b
 
-  local icon = S.Icon(row, 26)
+  if cardH then S.Card(row, 8) end
+  local icon = S.Icon(row, cardH and 34 or 26)
   icon:SetPoint("LEFT", 8, 0)
   icon.tex:SetTexture(iconPath(b))
   row.icon = icon.tex
 
-  row.check = S.Check(row, nil, 16)
+  row.check = S.Check(row, nil, cardH and 20 or 16)
   row.check:SetPoint("RIGHT", -10, 0)
   row.check:SetScript("OnClick", function(self) ns.SetDone(b, self:GetChecked(), true) end)
   row.check:HookScript("OnEnter", function(self)
@@ -250,21 +239,35 @@ local function createRow(parent, b, y, width)
     GameTooltip:Show()
   end)
   row.go:HookScript("OnLeave", function(self) GameTooltip:Hide(); S.FadeTo(self.icon, 0.75, 0.25) end)
-  local function updateGo() row.go:SetShown(l and ns.WaypointProvider() ~= nil) end
+  local function updateGo()
+    local on = l and ns.WaypointProvider() ~= nil
+    row.go:SetShown(on)
+    if cardH then row.go:SetWidth(on and 18 or 0.01) end -- (hidden: its room goes to the name)
+  end
   row:HookScript("OnShow", updateGo)
   updateGo()
 
   row.name = S.Text(row, 13)
-  row.name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 9, 0)
+  row.name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 9, cardH and -3 or 0)
   row.name:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
   row.name:SetWordWrap(false)
   row.name:SetText(b.name)
 
   row.where = S.Text(row, 11, "muted")
-  row.where:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 9, 0)
+  row.where:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 9, cardH and 3 or 0)
   row.where:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
   row.where:SetWordWrap(false)
-  row.where:SetText(l and ("%s  |cff56647d%.1f, %.1f|r"):format(l[4], l[2], l[3]) or L["location unknown"])
+  if cardH then row.where:SetText(l and l[4] or L["location unknown"]) -- (its coordinates are in the tooltip)
+  else row.where:SetText(l and ("%s  |cff56647d%.1f, %.1f|r"):format(l[4], l[2], l[3]) or L["location unknown"]) end
+
+  if ns.DangerMark then -- hardcore mode: skulls, one to three (Guides.lua)
+    local mark = ns.DangerMark(row, b)
+    if mark then
+      mark:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
+      row.name:SetPoint("RIGHT", mark, "LEFT", -6, 0)
+      row.where:SetPoint("RIGHT", mark, "LEFT", -6, 0)
+    end
+  end
 
   row:SetScript("OnClick", function(self, button)
     if button == "LeftButton" and ns.TryInsertBookLink(b) then return end
@@ -278,7 +281,7 @@ local function createRow(parent, b, y, width)
   end)
   row:SetScript("OnEnter", rowTooltip)
   row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  S.RowHighlight(row)
+  if cardH then S.HoverFade(row, S.RoundLight(row, 8, S.C.spark, 0.16, 0.05)) else S.RowHighlight(row) end
   return row
 end
 
@@ -286,19 +289,20 @@ local function createHeader(parent, set, y, width)
   local h = CreateFrame("Frame", nil, parent)
   h:SetSize(width, HEADER_H)
   h:SetPoint("TOPLEFT", 0, -y)
-  h.set = set.id
+  h.set, h.level = set.id, set.level or set.id
   local wash = h:CreateTexture(nil, "BACKGROUND")
   wash:SetAllPoints()
-  S.Gradient(wash, { 0.30, 0.55, 0.88, 0.22 }, { 0.30, 0.55, 0.88, 0 }, true)
+  S.Gradient(wash, { S.C.wash[1], S.C.wash[2], S.C.wash[3], S.FOREVER and 0.22 or 0.1 }, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0 }, true)
   local line = h:CreateTexture(nil, "BORDER")
   line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
-  S.Gradient(line, { 0.30, 0.55, 0.88, 0.8 }, { 0.30, 0.55, 0.88, 0 }, true)
+  S.Gradient(line, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0.8 }, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0 }, true)
 
   local accent = h:CreateTexture(nil, "ARTWORK")
   accent:SetPoint("TOPLEFT"); accent:SetPoint("BOTTOMLEFT"); accent:SetWidth(2)
   accent:SetColorTexture(S.Color(S.C.accent))
 
-  h.label = S.Text(h, 13, "accent", "extrabold")
+  if not S.FOREVER then h.labelColor = S.C.text end
+  h.label = S.Text(h, 13, S.FOREVER and "accent" or "text", "extrabold")
   h.label:SetPoint("LEFT", 10, 0)
   h.label:SetText(L[set.label])
 
@@ -349,10 +353,201 @@ local function confirm(title, text, onAccept)
   f:Show()
 end
 
+-- Settings tab --------------------------------------------------------------
+-- (in this file, not in a new one: the game only sees new files once restarted, not after a /reload)
+local SETTINGS_W = 300
+local settingsPanel
+
+-- the parts of the addon that can be turned off (ns.MODULES): label, what it does
+local MODULE_TEXT = {
+  explore = { "Exploration", "The areas you haven't discovered yet, zone by zone, shown on the map" },
+  group = { "Group", "The books of your group members" },
+  guild = { "Guild", "Your guild's leaderboard: the books of the guildmates who have the addon" },
+  history = { "History", "When you collected each book, your sessions and your progress curve" },
+  alts = { "Characters", "The books of all your characters" },
+}
+
+function ns.RefreshSettings()
+  local p = settingsPanel
+  if not p or not p:IsShown() then return end
+  p.fx:SetChecked(not ns.global.noFx)
+  p.showAll:SetChecked(not ns.db.hidden)
+  p.size:SetValue(ns.db.pinSize or ns.DEFAULT_PIN_SIZE)
+  p.showMinimap:SetChecked(not ns.db.hideMinimapPins)
+  p.minimapSize:SetValue(ns.db.minimapPinSize or ns.DEFAULT_MINIMAP_PIN_SIZE)
+  p.showButton:SetChecked(not ns.db.hideMinimap)
+  p.toasts:SetChecked(not ns.db.noToasts)
+  p.nearby:SetChecked(not ns.db.noNearby)
+  p.newsPopup:SetChecked(ns.global.newsPopup)
+  p.groupBooks:SetChecked(not ns.db.hideGroupBooks)
+  local group = ns.ModuleOn("group")
+  p.groupBooks:SetEnabled(group)
+  p.groupBooks:SetAlpha(group and 1 or 0.4)
+  for id, c in pairs(p.modules) do c:SetChecked(ns.ModuleOn(id)) end
+end
+
+function ns.CreateSettingsTab(f)
+  local modern = ns.Modern and ns.Modern()
+  if modern then SETTINGS_W = ns.PAGE_W end
+  local p = ns.CreateSidePanel(f, L["Settings"], SETTINGS_W)
+  settingsPanel = p
+  local x, w = 14, SETTINGS_W - 28
+  local y = 46 + p.shift
+  -- default theme: two columns, each section on its own card
+  local card, bottom
+  local colX, colY = { 14, 14 + (w + 12) / 2 }, { y, y }
+  local function column(i)
+    x, w, y = colX[i] + 16, (SETTINGS_W - 28 - 12) / 2 - 32, colY[i]
+    card = CreateFrame("Frame", nil, p)
+    card:SetPoint("TOPLEFT", colX[i], -y)
+    card:SetWidth(w + 32)
+    S.Card(card, 10)
+    bottom, y = i, y + 14
+  end
+  local function close()
+    if not card then return end
+    y = y + 6
+    card:SetHeight(y - colY[bottom])
+    colY[bottom] = y + 12
+    card = nil
+  end
+
+  local function section(text)
+    local h = S.Section(p, text)
+    h:SetPoint("TOPLEFT", x, -y)
+    h:SetWidth(w)
+    y = y + 32
+  end
+  local function check(label, onClick)
+    local c = S.Check(p, label)
+    local extra = c:WrapLabel(w - 32) -- (a long translation goes on a second line)
+    c:SetPoint("TOPLEFT", x, -y)
+    c:SetScript("OnClick", onClick)
+    y = y + 25 + extra
+    return c
+  end
+  local function slider(min, max, label, key, default, refresh)
+    y = y + 20 -- (its label is above it)
+    local s = S.Slider(p, w, min, max, L[label], function(value)
+      if (ns.db[key] or default) ~= value then
+        ns.db[key] = value
+        refresh()
+      end
+    end)
+    s:SetPoint("TOPLEFT", x, -y)
+    s.value:SetText(ns.db[key] or default)
+    y = y + 28
+    return s
+  end
+
+  if modern then column(1) end
+  section(L["Game mode"])
+  p.mode = S.Dropdown(p, {
+    { "auto", L["Automatic"], L["Automatic"] .. " (" .. (ns.DetectedHardcore() and "Hardcore" or L["Normal"]) .. ")" },
+    { "normal", L["Normal"], L["Normal"] .. " (" .. L["PvE, PvP, roleplay"] .. ")" },
+    { "hardcore", L["Hardcore"], L["Hardcore"] },
+  }, w, w, function() return ns.db.mode or "auto" end, function(value)
+    if (ns.db.mode or "auto") == value then return end
+    StaticPopupDialogs.BOOKSONMAPFOREVER_RELOAD.text = L["The interface will be reloaded to apply the mode."]
+    local d = StaticPopup_Show("BOOKSONMAPFOREVER_RELOAD")
+    if d then d.data = function() ns.db.mode = value ~= "auto" and value or nil end end
+  end, L["Game mode"])
+  p.mode:SetPoint("TOPLEFT", x, -y)
+  y = y + 30
+  p.fx = check(L["Particles and light effects"], function(self)
+    ns.global.noFx = not self:GetChecked() or nil
+    if S.RefreshFx then S.RefreshFx() end
+  end)
+  y = y + 8
+
+  if modern then close(); column(2) end
+  section(L["Modules"])
+  p.modules = {}
+  for _, id in ipairs(ns.MODULES) do
+    local text = MODULE_TEXT[id]
+    local c = check(L[text[1]], function(self) ns.SetModule(id, self:GetChecked()) end)
+    c:HookScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(L[text[1]])
+      GameTooltip:AddLine(L[text[2]], 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    c:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    p.modules[id] = c
+  end
+  y = y + 8
+
+  if modern then close(); column(1) end
+  section(L["Map and minimap"])
+  p.showAll = check(L["Show on the map"], function(self)
+    ns.db.hidden = not self:GetChecked(); ns.Refresh()
+  end)
+  p.size = slider(10, 40, "Map icon size: %d", "pinSize", ns.DEFAULT_PIN_SIZE, function()
+    ns.RefreshMap()
+    ns.RefreshExploreMap() -- (its pins follow the same size)
+  end)
+  p.showMinimap = check(L["Show books on the minimap"], function(self)
+    ns.db.hideMinimapPins = not self:GetChecked() or nil; ns.RefreshMinimapPins()
+  end)
+  p.minimapSize = slider(8, 30, "Minimap icon size: %d", "minimapPinSize", ns.DEFAULT_MINIMAP_PIN_SIZE,
+    ns.RefreshMinimapPins)
+  p.showButton = check(L["Show the minimap button"], function(self)
+    ns.db.hideMinimap = not self:GetChecked() or nil; ns.UpdateMinimapButton()
+  end)
+  p.groupBooks = check(L["Also show the books my group is missing"], function(self)
+    ns.db.hideGroupBooks = not self:GetChecked() or nil; ns.Refresh()
+  end)
+  y = y + 8
+
+  if modern then close(); column(2) end
+  section(L["Alerts"])
+  p.toasts = check(L["Notify when a book is collected"], function(self)
+    ns.db.noToasts = not self:GetChecked() or nil
+  end)
+  p.nearby = check(L["Alert when a book is nearby"], function(self)
+    ns.db.noNearby = not self:GetChecked() or nil
+  end)
+  p.newsPopup = check(L["Open the What's new window after an update"], function(self)
+    ns.global.newsPopup = self:GetChecked() or nil -- (account-wide)
+  end)
+
+  close()
+  p:SetHeight(y + 24)
+  p:HookScript("OnShow", ns.RefreshSettings)
+  ns.AddSideTab(f, "settings", "Interface\\Icons\\INV_Misc_Gear_01",
+    L["Settings"], L["Modules, map, minimap and alerts"], p)
+end
+
 -- Window -----------------------------------------------------------------
 local PAD = 16
 
+local function askDetect()
+  confirm(L["Detect my books"], L["Check off the books you handed in to the library and those in your bags or bank, and uncheck all the others? Books you only checked by hand will be unchecked."], ns.Rescan)
+end
+local function askMarkAll()
+  confirm(L["Mark all"], L["Mark every book as collected? They will all be hidden from the map."], function() ns.SetAll(true) end)
+end
+
+-- every page or side tab of the window
+local function createTabs(f)
+  if ns.CreateGuidesTab then ns.CreateGuidesTab(f) end
+  ns.CreateRewardsTab(f)
+  ns.CreateGroupTab(f)
+  ns.CreateHistoryTab(f)
+  ns.CreateAltsTab(f)
+  ns.CreateGuildTab(f)
+  ns.CreateExploreTab(f)
+  ns.CreateSettingsTab(f) -- (always the last one)
+  f:HookScript("OnShow", ns.RefreshOptions)
+  f:Hide()
+  return f
+end
+
 local function create()
+  if ns.CreateHome and not S.FOREVER then -- default theme (Home.lua)
+    return createTabs(ns.CreateHome({ sets = SETS, row = createRow, header = createHeader,
+      detect = askDetect, markAll = askMarkAll }))
+  end
   local f = S.Window("BooksOnMapForeverOptions", UIParent, WIDTH, HEIGHT, "Books on map")
   f:SetPoint("CENTER")
   f:SetFrameStrata("DIALOG")
@@ -364,7 +559,7 @@ local function create()
   local getMeta = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
   local versionText = "v" .. (getMeta(ADDON, "Version") or "?")
   if S.FOREVER then
-    f.title:SetText("Books on map Forever  |cffd0d0d0" .. versionText .. "|r")
+    f.title:SetText("Books on map " .. (S.HARDCORE and "Hardcore" or "Forever") .. "  |cffd0d0d0" .. versionText .. "|r")
   else
     local logo = f.titleBar:CreateTexture(nil, "ARTWORK")
     logo:SetSize(20, 20)
@@ -374,11 +569,15 @@ local function create()
 
     local forever = S.Text(f.titleBar, 15, "accent")
     forever:SetPoint("LEFT", f.title, "RIGHT", 5, 0)
-    forever:SetText("Forever")
+    forever:SetText(S.HARDCORE and "Hardcore" or "Forever")
 
     local version = S.Text(f.titleBar, 11, "muted")
     version:SetPoint("BOTTOMLEFT", forever, "BOTTOMRIGHT", 6, 1)
     version:SetText(versionText)
+    if S.HARDCORE then -- (a longer word: a little smaller, the version keeps its room)
+      S.FitText(f.title, 92, 16)
+      S.FitText(forever, 60, 15)
+    end
   end
 
   f.lang = ns.LanguageSelector(f.titleBar)
@@ -393,6 +592,11 @@ local function create()
   progress:SetPoint("TOPLEFT", PAD, -48 - f.shift)
   progress:SetPoint("TOPRIGHT", -PAD, -48 - f.shift)
   f.barText = progress.right
+  if ns.ModeBadge then -- normal or hardcore (Fx.lua)
+    local badge = ns.ModeBadge(progress)
+    badge:SetPoint("LEFT", progress.label, "RIGHT", 10, 0)
+  end
+  if S.Ambient then S.Ambient(f) end
 
   f.bar = S.ProgressBar(f, 12)
   f.bar:SetPoint("TOPLEFT", progress, "BOTTOMLEFT", 0, -10)
@@ -457,11 +661,6 @@ local function create()
   end)
   hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-  -- Settings: show icons + icon size (world map, then minimap)
-  local settings = S.Section(f, L["Settings"])
-  settings:SetPoint("TOPLEFT", PAD, -116 - f.shift)
-  settings:SetPoint("TOPRIGHT", -PAD, -116 - f.shift)
-
   -- folding: each section body slides closed, the book list takes the room
   ns.db.folded = ns.db.folded or {}
   local function section(key, header, height)
@@ -473,58 +672,12 @@ local function create()
       function(open) ns.db.folded[key] = not open or nil end)
     return body
   end
-  local settingsBody = section("settings", settings, 172)
-
-  local function settingCheck(label, y, onClick, maxWidth)
-    local c = S.Check(settingsBody, label)
-    c:FitLabel(maxWidth or 408)
-    c:SetPoint("TOPLEFT", 0, y)
-    c:SetScript("OnClick", onClick)
-    return c
-  end
-
-  local function sizeSlider(y, min, max, label, key, default, refresh)
-    local s = S.Slider(settingsBody, 170, min, max, L[label], function(value)
-      if ns.db[key] ~= value then
-        ns.db[key] = value
-        refresh()
-      end
-    end)
-    s:SetPoint("TOPRIGHT", 0, y)
-    s.value:SetText(ns.db[key] or default)
-    return s
-  end
-
-  f.showAll = settingCheck(L["Show on the map"], -14, function(self)
-    ns.db.hidden = not self:GetChecked(); ns.Refresh()
-  end, BESIDE_SLIDER)
-  f.size = sizeSlider(-26, 10, 40, "Map icon size: %d", "pinSize", ns.DEFAULT_PIN_SIZE, function()
-    ns.RefreshMap()
-    ns.RefreshExploreMap() -- (its pins follow the same size)
-  end)
-
-  f.showMinimap = settingCheck(L["Show books on the minimap"], -52, function(self)
-    ns.db.hideMinimapPins = not self:GetChecked() or nil; ns.RefreshMinimapPins()
-  end, BESIDE_SLIDER)
-  f.minimapSize = sizeSlider(-64, 8, 30, "Minimap icon size: %d", "minimapPinSize", ns.DEFAULT_MINIMAP_PIN_SIZE, ns.RefreshMinimapPins)
-  f.showButton = settingCheck(L["Show the minimap button"], -78, function(self)
-    ns.db.hideMinimap = not self:GetChecked() or nil; ns.UpdateMinimapButton()
-  end, BESIDE_SLIDER)
-  f.toasts = settingCheck(L["Notify when a book is collected"], -102, function(self)
-    ns.db.noToasts = not self:GetChecked() or nil
-  end)
-  f.nearby = settingCheck(L["Alert when a book is nearby"], -126, function(self)
-    ns.db.noNearby = not self:GetChecked() or nil
-  end)
-  f.newsPopup = settingCheck(L["Open the What's new window after an update"], -150, function(self)
-    ns.global.newsPopup = self:GetChecked() or nil -- (account-wide)
-  end)
 
   -- Filters
   local filters = S.Section(f, L["Filters"])
-  filters:SetPoint("TOPLEFT", settingsBody, "BOTTOMLEFT", 0, -8)
-  filters:SetPoint("TOPRIGHT", settingsBody, "BOTTOMRIGHT", 0, -8)
-  local filtersBody = section("filters", filters, 58)
+  filters:SetPoint("TOPLEFT", PAD, -116 - f.shift)
+  filters:SetPoint("TOPRIGHT", -PAD, -116 - f.shift)
+  local filtersBody = section("filters", filters, 34)
 
   local function filterCheck(label, key, x, y, maxWidth)
     local c = S.Check(filtersBody, label)
@@ -535,10 +688,6 @@ local function create()
   end
   f.hideDone = filterCheck(L["Hide collected books"], "hideCollected", 0, -10, 182)
   f.myLevel = filterCheck(L["Only sets for my level"], "myLevelOnly", WIDTH / 2 - PAD, -10, 182)
-  f.groupBooks = filterCheck(L["Also show the books my group is missing"], "hideGroupBooks", 0, -34, 408)
-  f.groupBooks:SetScript("OnClick", function(self)
-    ns.db.hideGroupBooks = not self:GetChecked() or nil; ns.Refresh()
-  end)
 
   -- Book list (scrollable), right under the filters: grows when sections are folded
   local listBg = CreateFrame("Frame", nil, f)
@@ -559,7 +708,7 @@ local function create()
   for _, set in ipairs(SETS) do
     local h = createHeader(content, set, 0, contentWidth)
     f.headers[#f.headers + 1] = h
-    for _, b in ipairs(BOOKS) do
+    for _, b in ipairs(ns.ALL_BOOKS) do
       if b.set == set.id then
         local row = createRow(h.body, b, 0, contentWidth)
         f.rows[#f.rows + 1] = row
@@ -569,34 +718,58 @@ local function create()
   end
 
   -- Footer
-  local detect = S.Button(f, L["Detect my books"], 150, 26, function()
-    confirm(L["Detect my books"], L["Check off the books you handed in to the library and those in your bags or bank, and uncheck all the others? Books you only checked by hand will be unchecked."], ns.Rescan)
-  end)
+  local detect = S.Button(f, L["Detect my books"], 150, 26, askDetect)
   detect:SetPoint("BOTTOMLEFT", PAD, 14)
-  local markAll = S.Button(f, L["Mark all"], 110, 26, function()
-    confirm(L["Mark all"], L["Mark every book as collected? They will all be hidden from the map."], function() ns.SetAll(true) end)
-  end)
+  local markAll = S.Button(f, L["Mark all"], 110, 26, askMarkAll)
   markAll:SetPoint("LEFT", detect, "RIGHT", 8, 0)
   local routeBtn = S.Button(f, L["Optimized route"], 150, 26, function() ns.ToggleRoute() end, true)
   routeBtn:SetPoint("BOTTOMRIGHT", -PAD, 14)
   -- Forever theme: the buttons stand on the parchment, under the dark box
   if f.inset then f.inset:SetPoint("BOTTOMRIGHT", -8, 48) end
 
-  ns.CreateRewardsTab(f)
-  ns.CreateGroupTab(f)
-  ns.CreateHistoryTab(f)
-  ns.CreateAltsTab(f)
-  ns.CreateGuildTab(f)
-  ns.CreateExploreTab(f)
+  f.RefreshProgress = function(done)
+    f.bar:SetMinMaxValues(0, #BOOKS)
+    f.bar:SetValue(done)
+    f.barText:SetText(L["%d / %d books"]:format(done, #BOOKS))
+    f.placeGoals()
+    for _, m in ipairs(f.goals) do
+      local col = done >= (m.goal or #BOOKS) and S.C.good or S.C.muted
+      m.text:SetTextColor(S.Color(col))
+      m.dot:SetVertexColor(S.Color(col))
+    end
+  end
+  return createTabs(f)
+end
 
-  f:HookScript("OnShow", ns.RefreshOptions)
-  f:Hide()
-  return f
+-- opens the window on the books, whatever page it was closed on (Forever theme: the books are always in sight, its
+-- side tab stays as it was)
+local function openOnBooks()
+  frame = frame or create()
+  if frame:IsShown() then return end
+  if frame.modern then
+    ns.db.sideTab = nil
+    ns.RefreshSideTabs()
+  end
+  frame:Show()
 end
 
 function ns.ToggleOptions()
+  if frame and frame:IsShown() then S.Close(frame) else openOnBooks() end
+end
+
+-- the window, built but not shown (the intro ends on it)
+function ns.PrepareWindow()
   frame = frame or create()
-  if frame:IsShown() then S.Close(frame) else frame:Show() end
+  return frame
+end
+
+-- drops the window: the next opening builds it again, in the colors of the new mode
+function ns.RebuildWindow()
+  if not frame then return end
+  S.StopTween(frame)
+  frame:Hide()
+  ns.ResetSideTabs()
+  frame, settingsPanel = nil, nil
 end
 
 -- entry in the game's Settings > AddOns list: opens our window, so the minimap button can stay hidden
@@ -609,8 +782,7 @@ end
 
 local function openFromSettings()
   closeGameSettings()
-  frame = frame or create()
-  if not frame:IsShown() then frame:Show() end
+  openOnBooks()
 end
 
 local function buildSettingsPanel(panel)
@@ -653,6 +825,7 @@ registerSettings()
 -- opens the addon on its rewards tab
 -- the book list with one of its side tabs open ("history", "alts", "guild"...)
 function ns.OpenTab(id)
+  if ns.ModuleOffNotice(id) then id = "settings" end
   ns.OpenSideTab(id)
   frame = frame or create()
   if not frame:IsShown() then frame:Show() end

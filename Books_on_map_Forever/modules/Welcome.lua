@@ -3,7 +3,8 @@ local ADDON, ns = ...
 local L = ns.L
 local S = ns.Skin
 
-local WIDTH, HEIGHT = 520, 616
+local WIDTH, HEIGHT = 520, 722
+local CHOICE_H = 62
 local PAD = 18
 local CARD_H, GAP = 86, 12 -- room for a title and 4 lines of description
 local CARD_W = (WIDTH - 2 * PAD - GAP) / 2
@@ -12,9 +13,9 @@ local FEATURES = {
   { "INV_Misc_Map_01", "Map and minimap", "Every library book on the world map and the minimap, with its exact place." },
   { "INV_Misc_Bag_08", "Automatic detection", "Books in your bags and books handed in to the library are checked off by themselves." },
   { "Ability_Tracking", "Optimized route", "Your missing books in the best order, with an arrow and Shortest Path or TomTom." },
-  { "Ability_Warrior_BattleShout", "Group mode", "See which books your group members still need and help them." },
+  { "Ability_Warrior_BattleShout", "Group mode", "See which books your group members still need and help them.", "group" },
   { "INV_Jewelry_Ring_03", "Rewards", "Track the necklace (10), the ring (20), the bow, crest or light (25) and the necklace or shield (35)." },
-  { "INV_Misc_Spyglass_03", "Exploration", "Every area you haven't discovered yet, zone by zone, with a guide to reach it." },
+  { "INV_Misc_Spyglass_03", "Exploration", "Every area you haven't discovered yet, zone by zone, with a guide to reach it.", "explore" },
 }
 
 local COMMANDS = {
@@ -37,7 +38,7 @@ local function createCard(parent, feature, x, y)
   local card = CreateFrame("Frame", nil, parent)
   card:SetSize(CARD_W, CARD_H)
   card:SetPoint("TOPLEFT", x, y)
-  S.Box(card, { 0, 0, 0, 0.35 }, S.C.rule)
+  S.Card(card, 8)
   card:EnableMouse(true)
   S.RowHighlight(card)
 
@@ -57,6 +58,50 @@ local function createCard(parent, feature, x, y)
   desc:SetJustifyV("TOP")
   desc:SetText(L[feature[3]])
   return card
+end
+
+-- books only, or every module: a card to click, the current one with a gold border and a check mark
+local function createChoice(parent, icon, title, text, onClick)
+  local c = CreateFrame("Button", nil, parent)
+  c:SetSize(CARD_W, CHOICE_H)
+  S.Rounded(c, 8, S.C.btn1, S.C.btn2, S.C.trim)
+  local glow = c:CreateTexture(nil, "BACKGROUND", nil, 3)
+  glow:SetPoint("TOPLEFT", 3, -3)
+  glow:SetPoint("BOTTOMRIGHT", -3, 3)
+  S.Gradient(glow, { S.C.glow[1], S.C.glow[2], S.C.glow[3], 0.05 }, { S.C.glow[1], S.C.glow[2], S.C.glow[3], 0.3 })
+  glow:SetAlpha(0)
+
+  local ic = S.Icon(c, 32)
+  ic:SetPoint("LEFT", 12, 0)
+  ic.tex:SetTexture("Interface\\Icons\\" .. icon)
+  ic:EnableMouse(false)
+  local mark = c:CreateTexture(nil, "OVERLAY")
+  mark:SetTexture(S.MEDIA .. "Dot")
+  mark:SetSize(12, 12)
+  mark:SetPoint("TOPRIGHT", -9, -9)
+  mark:SetVertexColor(S.Color(S.C.good))
+  mark:SetAlpha(0)
+
+  local name = S.Text(c, 13, "gold")
+  name:SetPoint("TOPLEFT", ic, "TOPRIGHT", 10, 3)
+  name:SetText(title)
+  S.FitText(name, CARD_W - 84, 13)
+  local desc = S.Text(c, 11, "muted")
+  desc:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -3)
+  desc:SetSize(CARD_W - 66, 28)
+  desc:SetJustifyV("TOP")
+  desc:SetText(text)
+
+  c:SetScript("OnEnter", function(self) if not self.selected then S.FadeTo(glow, 0.6, 0.15) end end)
+  c:SetScript("OnLeave", function(self) if not self.selected then S.FadeTo(glow, 0, 0.25) end end)
+  c:SetScript("OnClick", onClick)
+  function c:Select(on)
+    self.selected = on
+    S.FadeTo(glow, on and 1 or 0, 0.2)
+    S.FadeTo(mark, on and 1 or 0, 0.2)
+    if self.SetBorderColor then self:SetBorderColor(S.Color(on and S.C.gold or S.C.trim)) end
+  end
+  return c
 end
 
 local function create()
@@ -85,7 +130,7 @@ local function create()
 
   local name = S.Text(f, 20, "text")
   name:SetPoint("TOPLEFT", logo, "TOPRIGHT", 14, -4)
-  name:SetText("Books on map |cff5cc8ffForever|r")
+  name:SetText("Books on map " .. S.HEX .. (S.HARDCORE and "Hardcore|r" or "Forever|r"))
 
   local ver = S.Text(f, 11, "muted")
   ver:SetPoint("BOTTOMLEFT", name, "BOTTOMRIGHT", 8, 2)
@@ -96,17 +141,43 @@ local function create()
   tagline:SetWidth(WIDTH - 2 * PAD - 78)
   tagline:SetText(L["Every WoW Forever library book on your map. Collect them all and earn the library rewards."])
 
+  -- Books only, or everything
+  local choice = S.Section(f, L["What do you want?"])
+  choice:SetPoint("TOPLEFT", PAD, -132 - f.shift)
+  choice:SetPoint("TOPRIGHT", -PAD, -132 - f.shift)
+  local cards = {}
+  f.refreshChoice = function()
+    cards.books:Select(ns.AllModules(false))
+    cards.all:Select(ns.AllModules(true))
+    for id, card in pairs(f.moduleCards) do S.FadeTo(card, ns.ModuleOn(id) and 1 or 0.35, 0.25) end
+  end
+  local function pick(on)
+    return function()
+      ns.SetAllModules(on)
+      f.refreshChoice()
+    end
+  end
+  cards.books = createChoice(f, "INV_Misc_Book_09", L["Books only"],
+    L["The books, the route and the rewards. Nothing else."], pick(false))
+  cards.books:SetPoint("TOPLEFT", choice, "BOTTOMLEFT", 0, -10)
+  cards.all = createChoice(f, "INV_Misc_Spyglass_03", L["Everything"],
+    L["Exploration, group, guild, history and characters too."], pick(true))
+  cards.all:SetPoint("LEFT", cards.books, "RIGHT", GAP, 0)
+
   -- Features
   local features = S.Section(f, L["Features"])
-  features:SetPoint("TOPLEFT", PAD, -132 - f.shift)
-  features:SetPoint("TOPRIGHT", -PAD, -132 - f.shift)
+  features:SetPoint("TOPLEFT", PAD, -238 - f.shift)
+  features:SetPoint("TOPRIGHT", -PAD, -238 - f.shift)
+  features.right:SetText(L["Change it anytime: /bom settings"])
 
   local grid = CreateFrame("Frame", nil, f)
   grid:SetPoint("TOPLEFT", features, "BOTTOMLEFT", 0, -10)
   grid:SetSize(WIDTH - 2 * PAD, 3 * CARD_H + 2 * GAP)
+  f.moduleCards = {} -- the features of a module, dimmed when it is off
   for i, feature in ipairs(FEATURES) do
     local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-    createCard(grid, feature, col * (CARD_W + GAP), -row * (CARD_H + GAP))
+    local card = createCard(grid, feature, col * (CARD_W + GAP), -row * (CARD_H + GAP))
+    if feature[4] then f.moduleCards[feature[4]] = card end
   end
 
   -- Commands
@@ -119,7 +190,7 @@ local function create()
     line:SetPoint("TOPLEFT", commands, "BOTTOMLEFT", col * (CARD_W + GAP), -10 - row * 20)
     line:SetWidth(CARD_W)
     line:SetWordWrap(false)
-    line:SetText(("|cff5cc8ff%s|r  %s"):format(c[1], L[c[2]]))
+    line:SetText((S.HEX .. "%s|r  %s"):format(c[1], L[c[2]]))
   end
 
   -- Footer
@@ -135,7 +206,10 @@ local function create()
   -- Forever theme: the buttons stand on the parchment, under the dark box
   if f.inset then f.inset:SetPoint("BOTTOMRIGHT", -8, 52) end
 
-  f:HookScript("OnShow", function() f.lang.Refresh() end)
+  f:HookScript("OnShow", function()
+    f.lang.Refresh()
+    f.refreshChoice()
+  end)
   f:Hide()
   return f
 end
@@ -161,13 +235,21 @@ local function announceNewTier()
 end
 ns.AnnounceNewTier = announceNewTier -- (also played by /bom test)
 
--- first time on this account: after the loading screen (new players see the new tier there and
+-- first time on this character: after the loading screen (new players see the new tier there and
 -- in the rewards tab, players who already had the addon get the announcement)
 function ns.InitWelcome()
-  if ns.global.welcomeSeen then
+  -- the intro: for a first install and for each new character, never after an update. A character made again under
+  -- the same name finds the saved settings of the first one: told apart by its GUID
+  local guid = UnitGUID("player")
+  if guid then
+    if ns.db.guid and ns.db.guid ~= guid then ns.db.introPending = true end
+    ns.db.guid = guid
+  end
+  if ns.global.welcomeSeen and not ns.db.introPending then
     if not ns.global.tier38Seen then C_Timer.After(5, announceNewTier) end
     return
   end
-  ns.global.tier38Seen = true
-  C_Timer.After(3, ns.ShowWelcome)
+  if not ns.global.welcomeSeen then ns.global.tier38Seen = true end
+  ns.db.introPending = true
+  C_Timer.After(3, ns.StartIntro or ns.ShowWelcome) -- (Intro.lua)
 end

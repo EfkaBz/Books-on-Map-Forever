@@ -27,6 +27,10 @@ function ns.RefreshMapButton()
   if GameTooltip:IsShown() and GameTooltip:GetOwner() == button then updateTooltip(button) end
 end
 
+function ns.UpdateMapButtonIcon()
+  if button then button.Icon:SetTexture(ns.ADDON_ICON) end
+end
+
 function ns.InitMapButton()
   local lib = LibStub and LibStub("Krowi_WorldMapButtons-1.4", true)
   if not lib or not WorldMapFrame then return end

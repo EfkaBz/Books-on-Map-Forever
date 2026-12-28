@@ -8,12 +8,14 @@ local SILVERPINE, TIRISFAL, DARKSHORE, BARRENS, STONETALON, ORGRIMMAR = 1421, 14
 local STV, NEEDLES, ALTERAC, DUSTWALLOW, BADLANDS, SEARING = 1434, 1441, 1416, 1445, 1418, 1427
 local ARATHI, DESOLACE, SWAMP, TANARIS, AZSHARA, BURNING = 1417, 1443, 1435, 1446, 1447, 1428
 local HINTERLANDS, BLASTED, FELWOOD, WPL, EPL, WINTERSPRING = 1425, 1419, 1448, 1422, 1423, 1452
+local FERALAS = 1444
 ns.CONTINENTS = { [1414] = true, [1415] = true } -- Kalimdor, Eastern Kingdoms
 
 -- key = stable id; set = quest set (1 = starting set, 35/45/60 = level); icon = item icon (Interface\Icons); name = English item name (used to detect pickup, translated by Locales\*.lua)
 -- item = itemID (optional, detects pickup in any language); quest = questID of the library turn-in (optional, detects books already handed in)
 -- faction = "Alliance" / "Horde" (optional): book only lootable by that faction, removed for the other one
 -- warn, warnFaction (optional): red line in the book's tooltip, for that faction
+-- unconfirmed (optional): see ns.EXTRA_BOOKS
 -- locs = { {mapID, x, y, place}, ... } (place: English, translated by Locales\*.lua)
 --   entrance = {mapID, x, y, place} (optional): where to go first (cave); locs are alternatives, the entrance isn't one
 ns.BOOKS = {
@@ -68,3 +70,17 @@ ns.BOOKS = {
   { key = "kaboom", item = 228136, quest = 84399, set = 60, icon = "inv_misc_book_11", name = "Ka-Boom!", locs = { { WINTERSPRING, 60.7, 37.7, "Everlook, Winterspring" } } },
   { key = "necromancy", item = 228141, quest = 84402, set = 60, icon = "inv_misc_book_06", name = "Necromancy 101", locs = { { WPL, 69.4, 72.8, "Caer Darrow keep, Western Plaguelands" } } },
 }
+
+-- Books of the Season of Discovery database, which Forever is built on: they are in the game files, but nobody
+-- confirmed they can be looted. Listed and shown on the map with a warning; never counted in the total, the
+-- rewards, the route, the nearby alerts or what is sent to the group and the guild
+ns.EXTRA_BOOKS = {
+  { key = "luddite", item = 215824, quest = 79953, set = 0, unconfirmed = true, icon = "inv_misc_book_10", name = "A Ludite's Guide to Caring for Your Demonic Pet", locs = { { SWAMP, 61.4, 22.4, "In a cage, Fallow Sanctuary, Swamp of Sorrows" } } },
+  { key = "liminal", item = 220347, quest = 81951, set = 0, unconfirmed = true, icon = "inv_misc_book_08", name = "The Liminal and the Arcane", locs = { { FERALAS, 50.6, 15.7, "Jademir Lake, Feralas" } } },
+}
+
+-- both lists together
+ns.ALL_BOOKS = {}
+for _, list in ipairs({ ns.BOOKS, ns.EXTRA_BOOKS }) do
+  for _, b in ipairs(list) do ns.ALL_BOOKS[#ns.ALL_BOOKS + 1] = b end
+end

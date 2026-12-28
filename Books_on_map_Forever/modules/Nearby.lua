@@ -26,7 +26,7 @@ local function alert(b, loc, dist)
   local distText = L["%d yd"]:format(math.floor(dist))
   print(ns.PREFIX .. L["book nearby: %s - %s (%.1f, %.1f), %s"]:format(b.name, loc[4], loc[2], loc[3], distText))
   ns.ShowToast("nearby", ns.BookIcon(b), ("%s  |cff7f90ab%s|r"):format(L["Book nearby!"], distText), b.name,
-    ("%s  |cff5cc8ff(%.1f, %.1f)|r"):format(loc[4], loc[2], loc[3]), SOUNDKIT and SOUNDKIT.MAP_PING)
+    ("%s  " .. ns.Skin.HEX .. "(%.1f, %.1f)|r"):format(loc[4], loc[2], loc[3]), SOUNDKIT and SOUNDKIT.MAP_PING)
 end
 
 local function check()

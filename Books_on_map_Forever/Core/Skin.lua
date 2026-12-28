@@ -17,26 +17,33 @@ local function hex(h)
 end
 
 local C = {
-  bg1      = hex("#0B1426"), -- window gradient, top
-  bg2      = hex("#05080F"), -- window gradient, bottom
-  well     = hex("#060A12"), -- inside of boxes, checkboxes, tracks
-  trim     = hex("#3A6FB0"), -- borders
-  ring     = hex("#4C8DE0"), -- active / hover border
-  rule     = { 0.10, 0.16, 0.27, 1 }, -- dividers
+  bg1      = hex("#0F1524"), -- window gradient, top
+  bg2      = hex("#090C15"), -- window gradient, bottom
+  card1    = hex("#182135"), -- cards, top
+  card2    = hex("#121929"), -- cards, bottom
+  line     = hex("#26334D"), -- thin edge of the cards and windows
+  well     = hex("#0A0E18"), -- inside of boxes, checkboxes, tracks
+  trim     = hex("#324668"), -- borders
+  ring     = hex("#4C9BFF"), -- active / hover border
+  rule     = hex("#1E293F"), -- dividers
   bar      = { 0, 0, 0, 0.30 },
   gold     = hex("#5CC8FF"), -- accent (the icon's blue glow)
-  text     = hex("#E4EEFA"),
-  muted    = hex("#7F90AB"),
+  text     = hex("#EEF3FB"),
+  muted    = hex("#8A98B3"),
   dim      = hex("#8C9AB2"),
-  good     = hex("#6BDB8B"),
+  good     = hex("#5FE3A1"),
   bad      = hex("#FF6B6B"),
-  btn1     = hex("#162640"), btn2 = hex("#0A111F"),
-  primary1 = hex("#2F6FB8"), primary2 = hex("#173A6E"),
-  pill1    = hex("#1F4F8F"), pill2 = hex("#0E2445"),
-  fill1    = hex("#9BE6FF"), fill2 = hex("#1E6FD0"),
-  gold1    = hex("#FFE38A"), gold2 = hex("#C4791A"), -- progress bar fill
+  btn1     = hex("#212D46"), btn2 = hex("#1A2338"),
+  primary1 = hex("#3D8BFF"), primary2 = hex("#2361D6"),
+  pill1    = hex("#1F4F8F"), pill2 = hex("#163A6C"),
+  fill1    = hex("#7FD8FF"), fill2 = hex("#2B7BFF"),
+  gold1    = hex("#FFD978"), gold2 = hex("#F09A2B"), -- progress bar fill
 }
 C.glow = { 0.3, 0.72, 1, 1 } -- additive halos (hover, selection)
+C.halo = { 0.12, 0.4, 0.95, 1 } -- around the windows
+C.edge = { 0.24, 0.55, 1, 1 } -- inside their edges
+C.wash = { 0.30, 0.55, 0.88, 1 } -- behind the headers
+C.spark = { 0.36, 0.78, 1, 1 } -- buttons, particles
 C.accent, C.border, C.card, C.bg = C.gold, C.trim, C.well, C.bg2
 S.C = C
 
@@ -60,15 +67,47 @@ local FOREVER = {
   glow = { 1, 0.8, 0.3, 1 },
 }
 
+-- Hardcore mode: the colors of the hardcore icon (embers and dark iron)
+local HARDCORE = {
+  bg1 = hex("#1C0C0F"), bg2 = hex("#0D0607"), well = hex("#0F0506"),
+  card1 = hex("#2E1418"), card2 = hex("#220E11"), line = hex("#4A2023"),
+  trim = hex("#6E2C2C"), ring = hex("#F0563F"), rule = hex("#3A171A"),
+  gold = hex("#FF7A55"), text = hex("#F8ECE6"), muted = hex("#B4938B"), dim = hex("#BFA098"),
+  bad = hex("#FFB23E"),
+  btn1 = hex("#43191D"), btn2 = hex("#331216"),
+  primary1 = hex("#E0432F"), primary2 = hex("#A3221B"),
+  pill1 = hex("#8A201D"), pill2 = hex("#5E1615"),
+  fill1 = hex("#FFB08A"), fill2 = hex("#C9281D"),
+  glow = { 1, 0.32, 0.18, 1 }, halo = { 0.85, 0.12, 0.07, 1 }, edge = { 1, 0.24, 0.14, 1 },
+  wash = { 0.80, 0.22, 0.16, 1 }, spark = { 1, 0.48, 0.22, 1 },
+}
+-- the same in the Forever theme: the game's gold stays, its frames turn red
+local HARDCORE_FOREVER = {
+  trim = { 0.66, 0.24, 0.16, 1 }, rule = { 0.36, 0.14, 0.1, 1 },
+  pill1 = { 0.5, 0.1, 0.08, 1 }, pill2 = { 0.22, 0.04, 0.03, 1 },
+  glow = { 1, 0.36, 0.18, 1 }, wash = { 0.80, 0.22, 0.16, 1 }, spark = { 1, 0.48, 0.22, 1 },
+}
+local BASE = {}
+for key, col in pairs(C) do BASE[key] = { col[1], col[2], col[3], col[4] } end
+
 -- the palette tables are changed in place: modules keep references to them (S.C.gold, ...)
-function S.ApplyTheme(theme)
-  S.FOREVER = theme == "forever"
-  if not S.FOREVER then return end
-  for key, col in pairs(FOREVER) do
+local function paint(palette)
+  for key, col in pairs(palette) do
     local t = C[key]
     t[1], t[2], t[3], t[4] = col[1], col[2], col[3], col[4]
   end
 end
+
+-- S.HEX: the accent color inside a text
+function S.ApplyTheme(theme, hardcore)
+  S.FOREVER = theme == "forever"
+  S.HARDCORE = hardcore and true or false
+  S.HEX = hardcore and "|cffff7a55" or "|cff5cc8ff"
+  paint(BASE)
+  if S.FOREVER then paint(FOREVER) end
+  if hardcore then paint(S.FOREVER and HARDCORE_FOREVER or HARDCORE) end
+end
+S.HEX = "|cff5cc8ff"
 
 -- the game's backdrops (Forever theme)
 local DIALOG = {
@@ -193,6 +232,8 @@ local function font(size, lang)
   return fonts[key]
 end
 
+S.Font = font
+
 -- fontstring: size, palette color name (weight: kept for callers, the game font has one)
 function S.Text(parent, size, col, weight, layer)
   local fs = parent:CreateFontString(nil, layer or "OVERLAY")
@@ -281,6 +322,99 @@ local function slice9(f, file, size, margin, cs, layer, sub, rel)
   return tex
 end
 
+-- rounded fill (radius r) over a frame, inset by `inset`: its pieces, colored top to bottom
+local function roundFill(f, r, layer, sub, top, bottom, add, inset)
+  local rel = f
+  if inset then
+    rel = CreateFrame("Frame", nil, f)
+    rel:SetPoint("TOPLEFT", inset, -inset); rel:SetPoint("BOTTOMRIGHT", -inset, inset)
+  end
+  local pieces = slice9(f, MEDIA .. "RoundFill", 64, 16, r * 16 / 12, layer, sub, rel)
+  for _, t in pairs(pieces) do
+    if add then t:SetBlendMode("ADD") end
+    if t.row == "TOP" then t:SetVertexColor(color(top))
+    elseif t.row == "BOTTOM" then t:SetVertexColor(color(bottom))
+    else gradient(t, top, bottom, false, true) end
+  end
+  return pieces
+end
+
+-- card of the default theme: raised surface, thin edge (Forever theme: the dark box)
+function S.Card(f, r)
+  if S.FOREVER then return S.Box(f, { 0, 0, 0, 0.35 }, C.rule) end
+  return S.Rounded(f, r or 9, C.card1, C.card2, C.line)
+end
+
+-- light over a rounded frame, for the hover (its own frame: fades as a whole)
+function S.RoundLight(f, r, col, a1, a2)
+  local h = CreateFrame("Frame", nil, f)
+  h:SetAllPoints()
+  h:SetFrameLevel(f:GetFrameLevel())
+  roundFill(h, r, "BACKGROUND", -6, { col[1], col[2], col[3], a1 }, { col[1], col[2], col[3], a2 }, true)
+  return h
+end
+
+-- horizontal pill as wide as the frame, whatever its width; returns a function(c1, c2) that colors it
+function S.Pill(f, layer, sub)
+  local function piece(u1, u2)
+    local t = f:CreateTexture(nil, layer or "ARTWORK", nil, sub or 0)
+    t:SetTexture(MEDIA .. "Pill")
+    t:SetTexCoord(u1, u2, 0, 1)
+    return t
+  end
+  local l, m, r = piece(0, 0.25), piece(0.25, 0.75), piece(0.75, 1)
+  l:SetPoint("TOPLEFT"); l:SetPoint("BOTTOMLEFT")
+  r:SetPoint("TOPRIGHT"); r:SetPoint("BOTTOMRIGHT")
+  m:SetPoint("TOPLEFT", l, "TOPRIGHT"); m:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
+  local function fit()
+    local w = math.max(0.01, math.min(f:GetHeight(), f:GetWidth()) / 2)
+    l:SetWidth(w); r:SetWidth(w)
+  end
+  f:HookScript("OnSizeChanged", fit)
+  fit()
+  return function(c1, c2)
+    c2 = c2 or c1
+    local a = { lerpColor(c1, c2, 0.1) }
+    local b = { lerpColor(c1, c2, 0.9) }
+    l:SetVertexColor(color(a)); r:SetVertexColor(color(b))
+    gradient(m, a, b, true, true)
+  end
+end
+
+-- thin rounded bar that slides to its value: bar:SetFraction(0 to 1, color left, color right)
+function S.MiniBar(parent, height)
+  local bar = CreateFrame("Frame", nil, parent)
+  bar:SetHeight(height)
+  S.Pill(bar, "BACKGROUND")(C.well)
+  local fill = CreateFrame("Frame", nil, bar)
+  fill:SetPoint("TOPLEFT"); fill:SetPoint("BOTTOMLEFT")
+  fill:SetWidth(0.01)
+  local paintFill = S.Pill(fill)
+  bar.shown = 0
+  local function place(v)
+    bar.shown = v
+    fill:SetWidth(math.max(height, bar:GetWidth() * v))
+    fill:SetShown(v > 0.005)
+  end
+  function bar:SetFraction(frac, c1, c2)
+    paintFill(c1, c2)
+    if not self:IsVisible() or math.abs(frac - self.shown) < 0.001 then S.StopTween(fill); place(frac) return end
+    S.Tween(fill, { dur = 0.7, from = self.shown, to = frac, ease = "outCubic", set = place })
+  end
+  bar:HookScript("OnSizeChanged", function() place(bar.shown) end)
+  return bar
+end
+
+-- a mask cutting a texture ("IconMask": rounded square, "Circle")
+function S.Mask(parent, tex, file)
+  if not (parent.CreateMaskTexture and tex.AddMaskTexture) then return end
+  local m = parent:CreateMaskTexture()
+  m:SetTexture(MEDIA .. (file or "IconMask"), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  m:SetAllPoints(tex)
+  tex:AddMaskTexture(m)
+  return m
+end
+
 -- soft halo around a frame (black by default, or col)
 function S.Shadow(f, size, alpha, col)
   size = size or 14
@@ -342,17 +476,28 @@ end
 function S.Icon(parent, size, layer)
   local holder = CreateFrame("Frame", nil, parent)
   holder:SetSize(size, size)
+  if not S.FOREVER then -- rounded corners, a thin edge
+    local tex = holder:CreateTexture(nil, layer or "ARTWORK")
+    tex:SetAllPoints()
+    tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    S.Mask(holder, tex)
+    holder.tex, holder.borders = tex, {}
+    local edge = CreateFrame("Frame", nil, holder)
+    edge:SetAllPoints()
+    for _, t in pairs(slice9(edge, MEDIA .. "RoundEdge", 64, 16, size * 0.29, "OVERLAY", 1)) do
+      t.isCorner = true
+      holder.borders[#holder.borders + 1] = t
+    end
+    holder.SetBorderColor = setBorderColor
+    holder:SetBorderColor(1, 1, 1, 0.14)
+    return holder
+  end
   S.Box(holder, { 0, 0, 0, 1 }, C.trim)
   local tex = holder:CreateTexture(nil, layer or "ARTWORK")
   tex:SetPoint("TOPLEFT", 1, -1)
   tex:SetPoint("BOTTOMRIGHT", -1, 1)
   tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   holder.tex = tex
-  if not S.FOREVER then
-    local gloss = holder:CreateTexture(nil, "OVERLAY")
-    gloss:SetAllPoints(tex)
-    gloss:SetTexture(MEDIA .. "Gloss")
-  end
   return holder
 end
 
@@ -367,6 +512,11 @@ end
 function S.RowHighlight(row)
   local hl = CreateFrame("Frame", nil, row)
   hl:SetAllPoints()
+  if not S.FOREVER then
+    roundFill(hl, 6, "BACKGROUND", 1, { C.glow[1], C.glow[2], C.glow[3], 0.1 }, { C.glow[1], C.glow[2], C.glow[3], 0.1 })
+    S.HoverFade(row, hl)
+    return hl
+  end
   local wash = hl:CreateTexture(nil, "BACKGROUND", nil, 1)
   wash:SetAllPoints()
   gradient(wash, { C.glow[1], C.glow[2], C.glow[3], 0.14 }, { C.glow[1], C.glow[2], C.glow[3], 0 }, true)
@@ -386,19 +536,19 @@ function S.CloseButton(parent, onClick)
     return b
   end
   local b = CreateFrame("Button", nil, parent)
-  b:SetSize(22, 22)
-  local glow = b:CreateTexture(nil, "BACKGROUND")
-  glow:SetTexture(MEDIA .. "Glow")
-  glow:SetPoint("CENTER")
-  glow:SetSize(30, 30)
-  glow:SetBlendMode("ADD")
-  glow:SetVertexColor(1, 0.35, 0.35, 0.5)
-  S.HoverFade(b, glow)
-  b.x = S.Text(b, 15, "muted")
-  b.x:SetPoint("CENTER", 0, 1)
-  b.x:SetText("x")
-  b:HookScript("OnEnter", function(self) self.x:SetTextColor(color(C.gold)) end)
-  b:HookScript("OnLeave", function(self) self.x:SetTextColor(color(C.muted)) end)
+  b:SetSize(24, 24)
+  local disc = b:CreateTexture(nil, "BACKGROUND")
+  disc:SetTexture(MEDIA .. "Circle")
+  disc:SetAllPoints()
+  disc:SetVertexColor(0.9, 0.24, 0.28)
+  S.HoverFade(b, disc)
+  local x = b:CreateTexture(nil, "ARTWORK")
+  x:SetTexture(MEDIA .. "Cross")
+  x:SetSize(16, 16)
+  x:SetPoint("CENTER")
+  x:SetVertexColor(color(C.muted))
+  b:HookScript("OnEnter", function() x:SetVertexColor(1, 1, 1) end)
+  b:HookScript("OnLeave", function() x:SetVertexColor(color(C.muted)) end)
   b:SetScript("OnClick", onClick or function() S.Close(parent) end)
   return b
 end
@@ -487,7 +637,7 @@ function S.Foldable(header, isOpen, setOpen, apply, anchor)
     S.Tween(header, { dur = 0.3, from = shown, to = open and 1 or 0, ease = "outCubic", set = step })
   end)
   header:SetScript("OnEnter", function() header.label:SetTextColor(1, 1, 1); tint(C.gold) end)
-  header:SetScript("OnLeave", function() header.label:SetTextColor(color(C.gold)); tint(C.muted) end)
+  header:SetScript("OnLeave", function() header.label:SetTextColor(color(header.labelColor or C.gold)); tint(C.muted) end)
 end
 
 -- blue light along the inner edges, fading toward the dark centre; depth 48 matches the
@@ -500,7 +650,7 @@ function S.EdgeGlow(f, depth, alpha)
   local w, h = f:GetSize()
   if w and h and w > 0 and h > 0 then depth = math.min(depth, math.floor(math.min(w, h) / 2) - 2) end
   local pieces = slice9(f, MEDIA .. "RoundGlow", 128, 48, depth, "BACKGROUND", -5)
-  for _, t in pairs(pieces) do t:SetVertexColor(0.24, 0.55, 1, alpha) end
+  for _, t in pairs(pieces) do t:SetVertexColor(C.edge[1], C.edge[2], C.edge[3], alpha) end
 
   -- own driver frame: the owner's OnUpdate stays free; runs only while visible
   local driver = CreateFrame("Frame", nil, f)
@@ -535,6 +685,7 @@ local function parchment(f, top)
     page:SetTexture("Interface\\Spellbook\\Spellbook-Page-1")
     page:SetTexCoord(0, 0.86, 0, 0.9)
   end
+  if S.HARDCORE then page:SetVertexColor(1, 0.66, 0.6) end -- (hardcore mode: a red tint)
   return page
 end
 
@@ -587,7 +738,7 @@ local function gameWindow(name, parent, width, height, title)
     t:SetVertexColor(0.03, 0.025, 0.02, 0.88)
   end
   for _, t in pairs(slice9(f, MEDIA .. "RoundEdge", 64, 16, 8, "BACKGROUND", 4, f.inset)) do
-    t:SetVertexColor(0.6, 0.5, 0.2, 0.9)
+    t:SetVertexColor(C.trim[1], C.trim[2], C.trim[3], 0.9)
   end
 
   -- row under the title, right of the portrait
@@ -624,9 +775,12 @@ function window(name, parent, width, height, title)
   f:SetSize(width, height)
   f:EnableMouse(true)
   f:SetClampedToScreen(true)
-  S.Shadow(f, 16, 0.5, { 0.12, 0.4, 0.95 }) -- blue halo outside
-  S.Rounded(f, 12)
-  S.EdgeGlow(f, 48, 0.18)
+  S.Shadow(f, 26, 0.85) -- soft black shadow
+  S.Rounded(f, 12, C.bg1, C.bg2, C.line)
+  S.EdgeGlow(f, 48, 0.05)
+  local light = S.Rule(f, C.ring, 0.8) -- a line of light along the top edge
+  light:SetPoint("TOPLEFT", 60, 0)
+  light:SetPoint("TOPRIGHT", -60, 0)
   f.shift = 0
 
   local bar = CreateFrame("Frame", nil, f)
@@ -634,11 +788,7 @@ function window(name, parent, width, height, title)
   bar:SetPoint("TOPRIGHT", -1, -1)
   bar:SetHeight(38)
   f.titleBar = bar
-  local rule = S.Rule(bar, C.ring, 0.9)
-  rule:SetPoint("BOTTOMLEFT", 10, 0)
-  rule:SetPoint("BOTTOMRIGHT", -10, 0)
-
-  f.title = S.Text(bar, 16, "gold", "extrabold")
+  f.title = S.Text(bar, 16, "text", "extrabold")
   f.title:SetPoint("LEFT", 14, 0)
   f.title:SetText(title or "")
 
@@ -677,17 +827,24 @@ function S.Section(parent, text)
   local h = CreateFrame("Frame", nil, parent)
   h:SetHeight(22)
   local dot = h:CreateTexture(nil, "ARTWORK")
-  dot:SetSize(4, 4)
-  dot:SetPoint("LEFT", 0, 2)
-  dot:SetColorTexture(color(C.gold))
-  h.label = S.Text(h, 13, "gold", "extrabold")
+  if S.FOREVER then
+    dot:SetSize(4, 4)
+    dot:SetPoint("LEFT", 0, 2)
+    dot:SetColorTexture(color(C.gold))
+  else
+    dot:SetSize(3, 12)
+    dot:SetPoint("LEFT", 0, 1)
+    gradient(dot, C.fill1, C.fill2)
+    h.labelColor = C.text
+  end
+  h.label = S.Text(h, 13, S.FOREVER and "gold" or "text", "extrabold")
   h.label:SetPoint("LEFT", dot, "RIGHT", 7, 0)
   h.label:SetText(text or "")
   h.right = S.Text(h, 12, "muted", "medium")
   h.right:SetPoint("RIGHT", 0, 2)
   local line = h:CreateTexture(nil, "BORDER")
   line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
-  gradient(line, { C.ring[1], C.ring[2], C.ring[3], 0.7 }, { C.ring[1], C.ring[2], C.ring[3], 0 }, true)
+  gradient(line, { C.ring[1], C.ring[2], C.ring[3], S.FOREVER and 0.7 or 0.28 }, { C.ring[1], C.ring[2], C.ring[3], 0 }, true)
   return h
 end
 
@@ -721,17 +878,12 @@ function S.Button(parent, text, width, height, onClick, primary)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(width or 120, height or 26)
   local border = primary and C.ring or C.trim
-  S.Box(b, primary and { C.primary1, C.primary2 } or { C.btn1, C.btn2 }, border)
-  local gloss = b:CreateTexture(nil, "ARTWORK", nil, 1)
-  gloss:SetPoint("TOPLEFT", 1, -1); gloss:SetPoint("BOTTOMRIGHT", -1, 1)
-  gloss:SetTexture(MEDIA .. "Gloss")
-  local glow = b:CreateTexture(nil, "ARTWORK", nil, 2)
-  glow:SetPoint("TOPLEFT", 1, -1); glow:SetPoint("BOTTOMRIGHT", -1, 1)
-  gradient(glow, { 0.36, 0.78, 1, 0 }, { 0.36, 0.78, 1, primary and 0.3 or 0.18 })
-  glow:SetBlendMode("ADD")
-  S.HoverFade(b, glow)
+  local radius = math.min(7, (height or 26) * 0.3)
+  if primary then S.Rounded(b, radius, C.primary1, C.primary2, border)
+  else S.Rounded(b, radius, C.btn1, C.btn2, border) end
+  S.HoverFade(b, S.RoundLight(b, radius, C.spark, primary and 0.28 or 0.16, primary and 0.1 or 0.05))
 
-  b.text = S.Text(b, 12, primary and "gold" or "text")
+  b.text = S.Text(b, 12, "text")
   b.text:SetPoint("CENTER")
   b.text:SetJustifyH("CENTER")
   b.fitWidth = (width or 120) - 8
@@ -1020,14 +1172,30 @@ end
 -- the label part, shared by both themes
 local function checkLabel(c, label)
   c.text = S.Text(c, 13, "text", "medium")
-  c.text:SetPoint("LEFT", c, "RIGHT", S.FOREVER and 4 or 8, 0)
+  c.text:SetPoint("LEFT", c, "RIGHT", S.FOREVER and 4 or 9, 0)
   c.text:SetText(label)
   c:SetHitRectInsets(0, -(c.text:GetStringWidth() + 10), -3, -3)
   c:HookScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
   c:HookScript("OnLeave", function(self) self.text:SetTextColor(color(C.text)) end)
+  local lost = c:GetWidth() - 18 -- (a switch is wider than the box the callers count with)
+  if S.FOREVER then lost = 0 end
   function c:FitLabel(maxWidth)
+    maxWidth = maxWidth - lost
     S.FitText(self.text, maxWidth, 13)
     self:SetHitRectInsets(0, -(math.min(self.text:GetStringWidth(), maxWidth) + 10), -3, -3)
+  end
+  -- same size for every label: too long, it goes on a second line; returns the height that adds
+  function c:WrapLabel(maxWidth)
+    local t = self.text
+    maxWidth = maxWidth - lost
+    if t:GetStringWidth() <= maxWidth then return 0 end
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT", self, "TOPRIGHT", S.FOREVER and 4 or 8, -(self:GetHeight() - 13) / 2)
+    t:SetWordWrap(true)
+    t:SetWidth(maxWidth)
+    local extra = math.max(0, math.ceil(t:GetStringHeight()) - 13)
+    self:SetHitRectInsets(0, -(maxWidth + 10), -3, -3 - extra)
+    return extra
   end
 end
 
@@ -1041,53 +1209,80 @@ function S.Check(parent, label, size)
     return c
   end
   local c = CreateFrame("CheckButton", nil, parent)
-  c:SetSize(size, size)
-  S.Box(c, C.well, C.trim)
-  local inner = c:CreateTexture(nil, "ARTWORK")
-  inner:SetPoint("TOPLEFT", 1, -1); inner:SetPoint("BOTTOMRIGHT", -1, 1)
-  gradient(inner, { C.pill1[1], C.pill1[2], C.pill1[3], 1 }, { C.pill2[1], C.pill2[2], C.pill2[3], 1 })
   local glow = c:CreateTexture(nil, "BACKGROUND", nil, -7)
   glow:SetTexture(MEDIA .. "Glow")
   glow:SetBlendMode("ADD")
-  glow:SetPoint("CENTER")
-  glow:SetSize(size * 2.2, size * 2.2)
-  glow:SetVertexColor(0.3, 0.7, 1, 0.6)
-  -- check mark drawn with two rotated lines (the game font has no check glyph)
-  c.mark = CreateFrame("Frame", nil, c)
-  c.mark:SetAllPoints()
-  local k = size / 18
-  local short = c.mark:CreateTexture(nil, "OVERLAY")
-  short:SetTexture(WHITE)
-  short:SetSize(6 * k, 2.2 * k)
-  short:SetPoint("CENTER", -3 * k, -0.5 * k)
-  short:SetRotation(math.rad(-45))
-  local long = c.mark:CreateTexture(nil, "OVERLAY")
-  long:SetTexture(WHITE)
-  long:SetSize(11 * k, 2.2 * k)
-  long:SetPoint("CENTER", 1.6 * k, 1 * k)
-  long:SetRotation(math.rad(50))
-  for _, l in ipairs({ short, long }) do l:SetVertexColor(color(C.fill1)) end
+  glow:SetVertexColor(C.glow[1], C.glow[2], C.glow[3], 0.6)
+  local place -- draws the state, from 0 (off) to 1 (on)
+  if label then -- a switch: its knob slides
+    c:SetSize(32, size)
+    local off, on = CreateFrame("Frame", nil, c), CreateFrame("Frame", nil, c)
+    for _, t in ipairs({ off, on }) do t:SetPoint("LEFT"); t:SetSize(32, 17) end
+    S.Pill(off)(C.trim)
+    S.Pill(on)(C.fill2, C.ring)
+    local top = CreateFrame("Frame", nil, c)
+    top:SetAllPoints()
+    top:SetFrameLevel(on:GetFrameLevel() + 1)
+    local knob = top:CreateTexture(nil, "OVERLAY")
+    knob:SetTexture(MEDIA .. "Circle")
+    knob:SetSize(13, 13)
+    glow:SetPoint("CENTER", knob)
+    glow:SetSize(40, 40)
+    place = function(v)
+      knob:SetPoint("CENTER", c, "LEFT", 8.5 + 15 * v, 0)
+      knob:SetVertexColor(0.72 + 0.28 * v, 0.77 + 0.23 * v, 0.86 + 0.14 * v)
+      on:SetAlpha(v)
+      off:SetAlpha(1 - v)
+    end
+  else -- a round box, filled with its check mark
+    c:SetSize(size, size)
+    local edge = c:CreateTexture(nil, "ARTWORK")
+    edge:SetTexture(MEDIA .. "CircleEdge")
+    edge:SetAllPoints()
+    edge:SetVertexColor(color(C.trim))
+    local disc = c:CreateTexture(nil, "ARTWORK", nil, 1)
+    disc:SetTexture(MEDIA .. "Circle")
+    disc:SetPoint("CENTER")
+    disc:SetVertexColor(color(C.good))
+    local mark = c:CreateTexture(nil, "OVERLAY")
+    mark:SetTexture(MEDIA .. "Check")
+    mark:SetPoint("CENTER")
+    mark:SetVertexColor(color(C.bg2))
+    glow:SetPoint("CENTER")
+    glow:SetSize(size * 2.2, size * 2.2)
+    place = function(v)
+      disc:SetSize(math.max(0.01, size * v), math.max(0.01, size * v))
+      mark:SetSize(math.max(0.01, size * 0.66 * v), math.max(0.01, size * 0.66 * v))
+      disc:SetAlpha(math.min(1, v * 2))
+      mark:SetAlpha(math.min(1, v * 2))
+    end
+    c:HookScript("OnEnter", function() edge:SetVertexColor(color(C.gold)) end)
+    c:HookScript("OnLeave", function() edge:SetVertexColor(color(C.trim)) end)
+  end
+  glow:SetAlpha(0)
 
+  local shown = 0
   local function update(self, animate)
-    local on = self:GetChecked() and true or false
+    local to = self:GetChecked() and 1 or 0
+    S.StopTween(self)
     if animate then
-      S.FadeTo(self.mark, on and 1 or 0, 0.15)
-      S.FadeTo(inner, on and 1 or 0, 0.15)
-      if on then
+      S.Tween(self, { dur = 0.22, from = shown, to = to, set = function(v) shown = v; place(v) end })
+      if to == 1 then
         glow:SetAlpha(1)
         S.FadeTo(glow, 0, 0.5)
       end
     else
-      self.mark:SetAlpha(on and 1 or 0)
-      inner:SetAlpha(on and 1 or 0)
-      glow:SetAlpha(0)
+      shown = to
+      place(to)
     end
   end
   local setChecked = c.SetChecked
-  function c:SetChecked(v) setChecked(self, v); update(self) end
+  -- (a refresh right after the click keeps the move going)
+  function c:SetChecked(v)
+    setChecked(self, v)
+    if self:IsVisible() and shown ~= (self:GetChecked() and 1 or 0) then update(self, true) else update(self) end
+  end
   c:SetScript("PostClick", function(self) update(self, true) end) -- callers own OnClick
-  c:HookScript("OnEnter", function(self) self:SetBorderColor(color(C.gold)) end)
-  c:HookScript("OnLeave", function(self) self:SetBorderColor(color(C.trim)) end)
   update(c)
 
   if label then checkLabel(c, label) end
@@ -1114,30 +1309,25 @@ function S.Slider(parent, width, min, max, label, onChange)
     if thumb then thumb:SetSize(32, 32) end
   else
     local track = CreateFrame("Frame", nil, s)
-    track:SetPoint("LEFT"); track:SetPoint("RIGHT"); track:SetHeight(6)
+    track:SetPoint("LEFT"); track:SetPoint("RIGHT"); track:SetHeight(5)
     track:SetFrameLevel(s:GetFrameLevel())
-    S.Box(track, C.well, C.trim)
+    S.Pill(track, "BACKGROUND")(C.trim)
 
-    local fill = s:CreateTexture(nil, "ARTWORK")
-    fill:SetPoint("TOPLEFT", track, "TOPLEFT", 1, -1)
-    fill:SetPoint("BOTTOMLEFT", track, "BOTTOMLEFT", 1, 1)
-    gradient(fill, C.fill2, C.fill1, true)
-
+    local thumb = s:CreateTexture(nil, "OVERLAY", nil, 2)
+    thumb:SetTexture(MEDIA .. "Circle")
+    thumb:SetSize(14, 14)
+    s:SetThumbTexture(thumb)
+    local fill = CreateFrame("Frame", nil, s)
+    fill:SetFrameLevel(s:GetFrameLevel())
+    fill:SetPoint("LEFT", track); fill:SetHeight(5)
+    fill:SetPoint("RIGHT", thumb, "CENTER")
+    S.Pill(fill, "ARTWORK")(C.fill2, C.fill1)
     local glow = s:CreateTexture(nil, "OVERLAY", nil, 0)
     glow:SetTexture(MEDIA .. "Glow")
     glow:SetBlendMode("ADD")
-    glow:SetSize(30, 30)
-    glow:SetVertexColor(0.3, 0.75, 1, 0.6)
-    local thumb = s:CreateTexture(nil, "OVERLAY", nil, 2)
-    thumb:SetTexture(WHITE)
-    thumb:SetSize(8, 16)
-    gradient(thumb, C.fill1, C.fill2)
-    s:SetThumbTexture(thumb)
-    local edge = s:CreateTexture(nil, "OVERLAY", nil, 1)
-    edge:SetPoint("TOPLEFT", thumb, -1, 1); edge:SetPoint("BOTTOMRIGHT", thumb, 1, -1)
-    edge:SetColorTexture(0, 0, 0, 1)
+    glow:SetSize(36, 36)
+    glow:SetVertexColor(C.glow[1], C.glow[2], C.glow[3], 0.7)
     glow:SetPoint("CENTER", thumb)
-    fill:SetPoint("RIGHT", thumb, "CENTER")
     S.HoverFade(s, glow)
   end
 
@@ -1160,7 +1350,70 @@ end
 -- Progress bar -------------------------------------------------------------
 -- gold gradient fill that eases to new values, gloss, glint on the leading edge,
 -- and a shine sweeping over the fill every few seconds
+local function pillBar(parent, height)
+  local bar = CreateFrame("Frame", nil, parent)
+  bar:SetHeight(height)
+  bar.min, bar.max, bar.value = 0, 1, 0
+  S.Pill(bar, "BACKGROUND")(C.well)
+  local fill = CreateFrame("Frame", nil, bar)
+  fill:SetPoint("TOPLEFT"); fill:SetPoint("BOTTOMLEFT")
+  S.Pill(fill)(C.gold2, C.gold1)
+  local clip = CreateFrame("Frame", nil, fill)
+  clip:SetPoint("TOPLEFT", height / 2, -1); clip:SetPoint("BOTTOMRIGHT", -height / 2, 1)
+  local canClip = clip.SetClipsChildren and pcall(clip.SetClipsChildren, clip, true)
+  local inner = CreateFrame("Frame", nil, clip) -- (a frame clips its children, not its own textures)
+  inner:SetAllPoints()
+  local shine = inner:CreateTexture(nil, "OVERLAY")
+  shine:SetTexture(MEDIA .. "Shine")
+  shine:SetBlendMode("ADD")
+  shine:SetSize(60, height)
+  shine:SetVertexColor(1, 0.95, 0.75, 0.6)
+  shine:Hide()
+  local halo = fill:CreateTexture(nil, "OVERLAY")
+  halo:SetTexture(MEDIA .. "Glow")
+  halo:SetBlendMode("ADD")
+  halo:SetSize(height * 3.4, height * 3.4)
+  halo:SetPoint("CENTER", fill, "RIGHT", -height / 2, 0)
+  halo:SetVertexColor(1, 0.8, 0.35, 0.8)
+
+  local shown = 0
+  local function place(frac)
+    shown = frac
+    fill:SetWidth(math.max(height, bar:GetWidth() * frac))
+    fill:SetShown(frac > 0.002)
+  end
+  place(0)
+  function bar:SetMinMaxValues(lo, hi) self.min, self.max = lo, hi end
+  function bar:SetValue(v)
+    self.value = v
+    local to = (self.max > self.min) and math.max(0, math.min(1, (v - self.min) / (self.max - self.min))) or 0
+    if not self:IsVisible() then S.StopTween(fill); place(to) return end
+    S.Tween(fill, { dur = 0.8, from = shown, to = to, ease = "outCubic", set = place })
+  end
+  bar:SetScript("OnSizeChanged", function() place(shown) end)
+
+  local clock, nextSweep = 0, 1.5
+  bar:SetScript("OnUpdate", function(_, elapsed)
+    clock = clock + elapsed
+    halo:SetAlpha(0.5 + 0.3 * math.sin(clock * 3))
+    if not canClip then return end
+    local w = clip:GetWidth()
+    if clock >= nextSweep and w > 20 then
+      local t = clock - nextSweep
+      if t >= 1.1 then
+        shine:Hide()
+        nextSweep = clock + 4
+      else
+        shine:Show()
+        shine:SetPoint("LEFT", clip, "LEFT", -60 + (w + 120) * (t / 1.1), 0)
+      end
+    end
+  end)
+  return bar
+end
+
 function S.ProgressBar(parent, height)
+  if not S.FOREVER then return pillBar(parent, height or 12) end
   local bar = CreateFrame("Frame", nil, parent)
   bar:SetHeight(height or 12)
   S.Box(bar, { 0.02, 0.016, 0.012, 1 }, C.trim)

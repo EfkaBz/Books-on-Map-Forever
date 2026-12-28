@@ -56,12 +56,13 @@ end
 -- sends our progress (and optionally asks for theirs) once, after SEND_DELAY
 local pending, pendingRequest
 function ns.SendGroupState(request)
-  if not channel() then return end
+  if not ns.ModuleOn("group") or not channel() then return end
   pendingRequest = pendingRequest or request
   if pending then return end
   pending = true
   C_Timer.After(SEND_DELAY, function()
     pending = false
+    if not ns.ModuleOn("group") then pendingRequest = nil return end
     send(encode())
     if pendingRequest then send("R") end
     pendingRequest = nil
@@ -123,7 +124,7 @@ end
 
 -- true when a group member still needs this book (and the option is on)
 function ns.GroupNeeds(b)
-  if ns.db.hideGroupBooks then return end
+  if ns.db.hideGroupBooks or b.unconfirmed then return end
   for name in pairs(members) do
     if not has(name, b) then return true end
   end
@@ -131,6 +132,7 @@ end
 
 -- "Group:" lines in the tooltip: who has the book, who is missing it
 function ns.AddGroupTooltip(b, tt)
+  if b.unconfirmed then return end -- (never sent: nobody's state is known)
   tt = tt or GameTooltip
   local names = sortedNames()
   if #names == 0 then return end
@@ -156,6 +158,12 @@ function ns.AddGroupProgressTooltip(tt)
   end
 end
 
+-- turned off: the members' books are forgotten (nothing left on the map or in the tooltips); on: asked again
+ns.moduleHooks.group = function(on)
+  if on then ns.SendGroupState(true) return end
+  wipe(members); wipe(others); wipe(versions)
+end
+
 -- Events -----------------------------------------------------------------
 function ns.InitGroup()
   buildIndex()
@@ -165,6 +173,7 @@ function ns.InitGroup()
   f:RegisterEvent("CHAT_MSG_ADDON")
   f:RegisterEvent("GROUP_ROSTER_UPDATE")
   f:SetScript("OnEvent", function(_, event, prefix, msg, _, sender)
+    if not ns.ModuleOn("group") then return end
     if event == "GROUP_ROSTER_UPDATE" then
       prune()
       ns.RefreshGroupPanel() -- "not in a group" message

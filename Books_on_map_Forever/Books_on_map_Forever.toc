@@ -2,7 +2,7 @@
 ## Title: Books on map (Forever)
 ## Notes: Shows the WoW Forever library books on the world map
 ## Author: Daeler
-## Version: 2.5.3
+## Version: 3.0.0
 ## IconTexture: Interface\AddOns\Books_on_map_Forever\adds\icon
 ## X-Category: Map
 ## Category: Daeler Addons
@@ -42,11 +42,13 @@ Locales\zhTW.lua
 # Data
 Data\Books.lua
 Data\Exploration.lua
+Data\Guides.lua
 
 # Core
 Core\Core.lua
 Core\Navigation.lua
 Core\Skin.lua
+Core\Fx.lua
 Core\Detection.lua
 Core\Commands.lua
 
@@ -54,6 +56,7 @@ Core\Commands.lua
 modules\Map.lua
 modules\MapButton.lua
 modules\Options.lua
+modules\Home.lua
 modules\SideTabs.lua
 modules\Rewards.lua
 modules\Group.lua
@@ -65,6 +68,8 @@ modules\Broker.lua
 modules\Toast.lua
 modules\Nearby.lua
 modules\Welcome.lua
+modules\Intro.lua
+modules\Guides.lua
 modules\Version.lua
 modules\History.lua
 modules\WhatsNew.lua

@@ -218,7 +218,7 @@ local function createCurve(p, y)
   c:SetPoint("TOPLEFT", 14, -y)
   c:SetPoint("TOPRIGHT", -14, -y)
   c:SetHeight(CURVE_H + 18)
-  S.Box(c, { 0, 0, 0, 0.35 }, S.C.rule)
+  S.Card(c)
 
   -- clip frame (grows for the sweep) holding the canvas
   local clip = CreateFrame("Frame", nil, c)
@@ -250,7 +250,7 @@ local function createFigure(p, x, y, w, label)
   local f = CreateFrame("Frame", nil, p)
   f:SetPoint("TOPLEFT", x, -y)
   f:SetSize(w, 40)
-  S.Box(f, { 0, 0, 0, 0.35 }, S.C.rule)
+  S.Card(f)
   f.value = S.Text(f, 15, "gold", "extrabold")
   f.value:SetPoint("TOP", 0, -5)
   f.label = S.Text(f, 10, "muted")
@@ -323,16 +323,19 @@ function ns.RefreshHistory()
   -- books, newest first, then the ones without a date
   local content, y, i = panel.content, 0, 0
   local width = content:GetWidth()
+  local cols = width > 600 and 2 or 1 -- (default theme: two columns)
+  local rowW = (width - (cols - 1) * 12) / cols
   local function row(b, t)
     i = i + 1
-    local r = pooled(panel.rows, i, function() return createRow(content, width) end)
+    local col = (i - 1) % cols
+    local r = pooled(panel.rows, i, function() return createRow(content, rowW) end)
     r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", 0, -y)
+    r:SetPoint("TOPLEFT", col * (rowW + 12), -y)
     r.book, r.t = b, t
     r.icon.tex:SetTexture(b.icon and ("Interface\\Icons\\" .. b.icon) or ns.ICON)
     r.name:SetText(b.name)
     r.sub:SetText(t and ("%s - %s"):format(fmtDate(t), fmtAgo(t)) or L["date unknown"])
-    y = y + ROW_H
+    if col == cols - 1 then y = y + ROW_H end
   end
 
   panel.booksHeader:ClearAllPoints()
@@ -343,6 +346,7 @@ function ns.RefreshHistory()
   for _, b in ipairs(BOOKS) do
     if ns.IsDone(b) and not db()[b.key] then row(b, nil) end
   end
+  if i % cols ~= 0 then y = y + ROW_H end
   hidePool(panel.rows, i + 1)
   panel.noBooks:SetShown(i == 0)
   if i == 0 then
@@ -371,7 +375,7 @@ function ns.RefreshHistory()
     line:ClearAllPoints()
     line:SetPoint("TOPLEFT", 0, -y)
     line.left:SetText(date(L["%m/%d/%Y"] .. " %H:%M", s.start))
-    line.right:SetText(("%s  -  |cff5cc8ff%s|r"):format(fmtLength(s.length),
+    line.right:SetText(("%s  -  " .. S.HEX .. "%s|r"):format(fmtLength(s.length),
       s.books == 1 and L["1 book"] or L["%d books"]:format(s.books)))
     y = y + 20
   end
@@ -386,6 +390,8 @@ function ns.RefreshHistory()
 end
 
 function ns.CreateHistoryTab(f)
+  if ns.Modern and ns.Modern() then PANEL_W, PANEL_H = ns.PAGE_W, ns.PAGE_H end -- (default theme: a page of the window)
+  if ns.Modern and ns.Modern() then CURVE_H = 170 end
   panel = ns.CreateSidePanel(f, L["History"], PANEL_W)
   panel:SetHeight(PANEL_H + panel.shift)
   local y = 46 + panel.shift

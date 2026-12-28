@@ -273,7 +273,7 @@ function ns.RefreshMap()
   local size = (ns.db.pinSize or ns.DEFAULT_PIN_SIZE) / scale * pinScale
   local level = pinLevel(canvas)
 
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ns.ALL_BOOKS) do
     local mine = not ns.IsDone(b)
     if mine or ns.GroupNeeds(b) then
       for _, loc in ipairs(b.locs) do
@@ -286,6 +286,7 @@ function ns.RefreshMap()
           p.num:SetScale(1 / scale)
           p.tex:SetTexture(b.icon and ("Interface\\Icons\\" .. b.icon) or ns.ICON)
           p.tex:SetDesaturated(not mine) -- only needed by the group
+          p.tex:SetVertexColor(1, b.unconfirmed and 0.6 or 1, b.unconfirmed and 0.3 or 1) -- orange: not confirmed
           p:SetAlpha(mine and 1 or 0.8)
           p:SetSize(size, size)
           p:SetPoint("CENTER", canvas, "TOPLEFT", x * w, -y * h)

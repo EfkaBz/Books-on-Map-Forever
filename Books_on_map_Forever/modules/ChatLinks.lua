@@ -6,7 +6,6 @@
 -- Shift-click on a book (list, map pin, history, group, alts) with the chat box open puts it there.
 local _, ns = ...
 local L = ns.L
-local BOOKS = ns.BOOKS
 
 local LINK_TYPE = "bomf"
 
@@ -18,7 +17,7 @@ end
 local byNorm, byKey = {}, {}
 local function buildIndex()
   wipe(byNorm); wipe(byKey)
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ns.ALL_BOOKS) do
     byKey[b.key] = b
     byNorm[norm(b.name)] = b
     for _, n in ipairs(b.norms or {}) do byNorm[n] = b end

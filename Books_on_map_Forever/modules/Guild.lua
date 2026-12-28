@@ -56,10 +56,11 @@ end
 
 local pending
 function ns.SendGuildProgress()
-  if pending or not IsInGuild() then return end
+  if pending or not IsInGuild() or not ns.ModuleOn("guild") then return end
   pending = true
   C_Timer.After(SEND_DELAY, function()
     pending = false
+    if not ns.ModuleOn("guild") then return end
     local e = myEntry()
     send(("P:%d:%d:%s:%d:%s"):format(e.d, e.t, e.c or "", e.l or 0, e.v))
     local r = roster()
@@ -69,9 +70,16 @@ function ns.SendGuildProgress()
 end
 
 local function query()
+  if not ns.ModuleOn("guild") then return end
   if GetTime() - lastQuery < QUERY_EVERY and lastQuery > 0 then return end
   lastQuery = GetTime()
   send("Q")
+end
+
+ns.moduleHooks.guild = function(on)
+  if not on then return end
+  ns.SendGuildProgress()
+  query()
 end
 
 -- Receiving ----------------------------------------------------------------
@@ -83,6 +91,7 @@ local function announce(name, class, goal)
 end
 
 local function onMessage(msg, sender)
+  if not ns.ModuleOn("guild") then return end
   local name = shortName(sender)
   if name == ns.PlayerFullName() then return end
   if msg == "Q" then
@@ -264,6 +273,8 @@ function ns.RefreshGuild()
 end
 
 function ns.CreateGuildTab(f)
+  if ns.Modern and ns.Modern() then PANEL_W, PANEL_H = ns.PAGE_W, ns.PAGE_H end -- (default theme: a page of the window)
+  rows = {} -- (the window can be built again)
   panel = ns.CreateSidePanel(f, L["Guild"], PANEL_W)
   panel:SetHeight(PANEL_H + panel.shift)
   local y = 46 + panel.shift

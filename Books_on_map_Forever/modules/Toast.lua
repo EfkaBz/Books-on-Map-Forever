@@ -178,6 +178,10 @@ local function play(t)
   local burst = (t.kind == "goal" or t.kind == "news") and 170 or 130
   S.Tween(f.halo, { dur = 0.6, from = burst, to = 96, ease = "outCubic",
     set = function(v) f.halo:SetSize(v, v) end })
+  if S.Burst then -- sparks out of the icon
+    S.Burst(f, 0, 0, { rel = f.iconBox, n = t.kind == "goal" and 34 or 16, colors = { col, { 1, 1, 1 } },
+      speed = t.kind == "goal" and 190 or 120 })
+  end
   -- the bar fills the last step once the card is in place
   if withBar then C_Timer.After(0.3, function() if f:IsShown() then f.bar:SetValue(ns.CountDone()) end end) end
 

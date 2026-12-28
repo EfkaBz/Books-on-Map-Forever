@@ -101,7 +101,7 @@ function ns.RefreshMinimapPins(polling)
     local size = ns.db.minimapPinSize or ns.DEFAULT_MINIMAP_PIN_SIZE
     local nextStep = ns.db.routeOn and ns.GetRoute and ns.GetRoute()[1]
 
-    for _, b in ipairs(BOOKS) do
+    for _, b in ipairs(ns.ALL_BOOKS) do
       local mine = not ns.IsDone(b)
       if mine or ns.GroupNeeds(b) then
         for _, loc in ipairs(b.locs) do
@@ -124,6 +124,7 @@ function ns.RefreshMinimapPins(polling)
               p.num:SetText(p.step or "")
               p.tex:SetTexture(b.icon and ("Interface\\Icons\\" .. b.icon) or ns.ICON)
               p.tex:SetDesaturated(not mine) -- only needed by the group
+              p.tex:SetVertexColor(1, b.unconfirmed and 0.6 or 1, b.unconfirmed and 0.3 or 1) -- orange: not confirmed
               p:SetSize(size, size)
               p:SetAlpha((d > 1 or not mine) and 0.7 or 1)
               p:ClearAllPoints()

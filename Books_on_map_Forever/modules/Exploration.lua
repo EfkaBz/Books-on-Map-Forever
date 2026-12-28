@@ -164,7 +164,7 @@ end
 -- reads every zone again; new discoveries get their card (not the first scan, nor a late flood of them)
 -- withCards: a discovery may have happened (not only the player walking into an area found long ago)
 local function rescan(withCards)
-  if not ns.db then return end
+  if not ns.db or not ns.ModuleOn("explore") then return end
   local found = {}
   for mapID in pairs(DATA) do
     local old, new = state[mapID], scanZone(mapID)
@@ -312,7 +312,7 @@ function ns.RefreshExploreGuide()
     C_Timer.After(4, function() if f.finished then S.Close(f) end end)
   else
     local done, total = ns.ExploreZoneCount(guide.mapID)
-    f.name:SetText(("|cff5cc8ff%d/%d|r  %s"):format(done + 1, total, entryName(e)))
+    f.name:SetText((S.HEX .. "%d/%d|r  %s"):format(done + 1, total, entryName(e)))
     f.where:SetText(("%s  |cff808080(%.1f, %.1f)|r"):format(mapName(e.mapID), e[5], e[6]))
     f.waypoints:SetShown(ns.RouteWaypointProvider() ~= nil)
     f.waypoints:SetText(ns.RouteWaypointProvider() == "Shortest Path" and L["Guide"] or "TomTom")
@@ -326,7 +326,7 @@ local function createGuide()
   f:SetSize(300, 96)
   f:SetFrameStrata("DIALOG") -- (above the addon's window, which starts it)
   f:SetToplevel(true)
-  S.Shadow(f, 12, 0.5, { 0.12, 0.4, 0.95 })
+  S.Shadow(f, 12, 0.5, S.C.halo)
   S.Rounded(f, 12)
   S.EdgeGlow(f, 48, 0.15)
   f:SetClampedToScreen(true)
@@ -369,7 +369,7 @@ local function createGuide()
   f.where:SetPoint("RIGHT", f.arrow, "LEFT", -4, 0)
   f.where:SetWordWrap(false)
   f.dist = S.Text(f, 11, "accent")
-  f.dist:SetPoint("TOPRIGHT", f.arrow, "BOTTOMRIGHT", 0, -2)
+  f.dist:SetPoint("TOPRIGHT", f.arrow, "BOTTOMRIGHT", 0, -6)
   f.dist:SetJustifyH("RIGHT")
 
   local skip = S.Button(f, L["Skip"], 66, 20, function()
@@ -420,6 +420,7 @@ end
 
 -- guides through every undiscovered area of a zone (the player's by default), nearest first
 function ns.GuideZone(mapID)
+  if ns.ModuleOffNotice("explore") then return end
   mapID = mapID or ns.PlayerZone()
   if not mapID then print(ns.PREFIX .. L["No areas to discover here."]) return end
   local path = zoneRoute(mapID)
@@ -435,6 +436,7 @@ function guideArea(mapID, e) startGuide(mapID, { e }, true) end
 
 -- /bom explore next and the panel's button: the nearest undiscovered area of the player's zone
 function ns.GoToNearestArea()
+  if ns.ModuleOffNotice("explore") then return end
   local mapID = ns.PlayerZone()
   local e = mapID and zoneRoute(mapID)[1]
   if not e then
@@ -666,6 +668,14 @@ end
 
 -- thin bar that slides to its value (a light version of the window's progress bar: one per zone)
 local function miniBar(parent)
+  if not S.FOREVER then
+    local bar = S.MiniBar(parent, 5)
+    local set = bar.SetFraction
+    function bar:SetFraction(frac, done)
+      if done then set(self, frac, S.C.good) else set(self, frac, S.C.gold2, S.C.gold1) end
+    end
+    return bar
+  end
   local bar = CreateFrame("Frame", nil, parent)
   bar:SetHeight(4)
   local track = bar:CreateTexture(nil, "BACKGROUND")
@@ -748,7 +758,7 @@ local function createHeader(parent, width)
   h:SetSize(width, HEAD_H)
   local wash = h:CreateTexture(nil, "BACKGROUND")
   wash:SetAllPoints()
-  S.Gradient(wash, { 0.30, 0.55, 0.88, 0.22 }, { 0.30, 0.55, 0.88, 0 }, true)
+  S.Gradient(wash, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0.22 }, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0 }, true)
   local accent = h:CreateTexture(nil, "ARTWORK")
   accent:SetPoint("TOPLEFT"); accent:SetPoint("BOTTOMLEFT"); accent:SetWidth(2)
   accent:SetColorTexture(S.Color(S.C.accent))
@@ -772,6 +782,8 @@ function ns.RefreshExplorePanel()
   local here = ns.PlayerZone()
   local content = panel.content
   local width = content:GetWidth()
+  local cols = width > 600 and 2 or 1 -- (default theme: two columns)
+  local rowW = (width - (cols - 1) * 12) / cols
   local y, ri, hi = 0, 0, 0
   for _, g in ipairs(GROUPS) do
     local list = {}
@@ -794,9 +806,9 @@ function ns.RefreshExplorePanel()
       h.count:SetText(("%d / %d"):format(gDone, gTotal))
       h:Show()
       y = y + HEAD_H + 2
-      for _, mapID in ipairs(list) do
+      for k, mapID in ipairs(list) do
         ri = ri + 1
-        local row = panel.rows[ri] or createRow(content, width)
+        local row = panel.rows[ri] or createRow(content, rowW)
         panel.rows[ri] = row
         row.mapID = mapID
         local n, t = ns.ExploreZoneCount(mapID)
@@ -806,10 +818,10 @@ function ns.RefreshExplorePanel()
         row.count:SetText(("%d / %d"):format(n, t))
         row.count:SetTextColor(S.Color(full and S.C.good or S.C.muted))
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", 0, -y)
+        row:SetPoint("TOPLEFT", ((k - 1) % cols) * (rowW + 12), -y)
         row:Show()
         row.bar:SetFraction(t > 0 and n / t or 0, full)
-        y = y + ROW_H
+        if k % cols == 0 or k == #list then y = y + ROW_H end
       end
       y = y + 6
     end
@@ -820,6 +832,7 @@ function ns.RefreshExplorePanel()
 end
 
 function ns.CreateExploreTab(f)
+  if ns.Modern and ns.Modern() then PANEL_W, PANEL_H = ns.PAGE_W, ns.PAGE_H end -- (default theme: a page of the window)
   if not api then return end
   panel = ns.CreateSidePanel(f, L["Exploration"], PANEL_W)
   panel:SetHeight(PANEL_H + panel.shift)
@@ -839,15 +852,16 @@ function ns.CreateExploreTab(f)
 
   panel.pins = S.Check(panel, L["Show undiscovered areas on the map"])
   panel.pins:SetPoint("TOPLEFT", 14, -y)
-  if panel.pins.FitLabel then panel.pins:FitLabel(PANEL_W - 28 - 30) end
+  if panel.pins.FitLabel then panel.pins:FitLabel((ns.Modern and ns.Modern() and PANEL_W / 2 or PANEL_W) - 28 - 30) end
   panel.pins:SetScript("OnClick", function(self)
     ns.db.showExplorePins = self:GetChecked() or nil
     ns.RefreshExploreMap()
   end)
   y = y + 24
   panel.toasts = S.Check(panel, L["Notify each discovery"])
-  panel.toasts:SetPoint("TOPLEFT", 14, -y)
-  if panel.toasts.FitLabel then panel.toasts:FitLabel(PANEL_W - 28 - 30) end
+  if ns.Modern and ns.Modern() then y = y - 24; panel.toastX = 14 + (PANEL_W - 28) / 2 end -- (on the same line)
+  panel.toasts:SetPoint("TOPLEFT", panel.toastX or 14, -y)
+  if panel.toasts.FitLabel then panel.toasts:FitLabel((ns.Modern and ns.Modern() and PANEL_W / 2 or PANEL_W) - 28 - 30) end
   panel.toasts:SetScript("OnClick", function(self) ns.db.noExploreToasts = not self:GetChecked() or nil end)
   y = y + 30
 
@@ -867,6 +881,22 @@ function ns.CreateExploreTab(f)
   panel:HookScript("OnShow", ns.RefreshExplorePanel)
   ns.AddSideTab(f, "explore", ICON, L["Exploration"],
     L["The areas you haven't discovered yet, zone by zone, shown on the map"], panel)
+end
+
+-- turned off: no pins, no guide, no scan; on: the zones are read again (no cards for what was found meanwhile)
+ns.moduleHooks.explore = function(on)
+  if not (api and api.GetExploredMapTextures and DATA) then return end
+  scanned = false
+  wipe(state)
+  if on then
+    ns.MarkHere()
+    rescan()
+    return
+  end
+  ns.db.exploreGuide = nil
+  wipe(guide.path)
+  if guideFrame and guideFrame:IsShown() then S.Close(guideFrame) end
+  ns.RefreshExploreMap()
 end
 
 -- broker / minimap button tooltip line
@@ -930,6 +960,8 @@ local function markHere()
   return markDiscovered(GetSubZoneText and GetSubZoneText())
 end
 
+ns.MarkHere = markHere
+
 -- /bom explore reset: forgets the areas the addon remembered by itself (older versions also took the ones flown
 -- over); those the game knows as explored stay
 function ns.ExploreReset()
@@ -987,6 +1019,7 @@ function ns.InitExploration()
   local pending, withCards = false, false
   local onEvent
   function onEvent(_, event, a1, a2)
+    if not ns.ModuleOn("explore") then return end
     if LANDED[event] then -- (the flight or the death is only over a moment later)
       C_Timer.After(1, function() onEvent(nil, "ZONE_CHANGED") end)
       return

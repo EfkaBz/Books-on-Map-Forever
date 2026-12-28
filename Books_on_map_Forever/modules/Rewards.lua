@@ -29,6 +29,8 @@ local TIERS = {
   } },
 }
 
+ns.REWARD_TIERS = TIERS -- (Home.lua)
+
 -- item API: global in older clients, under C_Item in newer ones
 local getInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
 local getIcon = C_Item and C_Item.GetItemIconByID or GetItemIcon
@@ -64,6 +66,12 @@ function ns.RefreshRewards()
     h.label:SetTextColor(S.Color(reached and S.C.good or S.C.accent))
     h.count:SetTextColor(S.Color(reached and S.C.good or S.C.muted))
     h.count:SetText(("%d / %d"):format(math.min(done, h.goal), h.goal))
+    if h.bar then
+      h.label:SetTextColor(S.Color(S.C.text))
+      h.bar:SetFraction(math.min(1, done / h.goal), reached and S.C.good or S.C.gold2, reached and S.C.good or S.C.gold1)
+      h.card:SetBorderColor(S.Color(reached and { S.C.good[1], S.C.good[2], S.C.good[3], 0.5 } or S.C.line))
+      S.FadeTo(h.glow, reached and 0.35 or 0, 0.4)
+    end
   end
   for _, row in ipairs(panel.items) do fillItem(row) end
 end
@@ -77,7 +85,7 @@ local function createTier(parent, tier, y)
 
   local wash = h:CreateTexture(nil, "BACKGROUND")
   wash:SetAllPoints()
-  S.Gradient(wash, { 0.30, 0.55, 0.88, 0.22 }, { 0.30, 0.55, 0.88, 0 }, true)
+  S.Gradient(wash, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0.22 }, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0 }, true)
   local accent = h:CreateTexture(nil, "ARTWORK")
   accent:SetPoint("TOPLEFT"); accent:SetPoint("BOTTOMLEFT"); accent:SetWidth(2)
   accent:SetColorTexture(S.Color(S.C.accent))
@@ -99,7 +107,7 @@ local function createItem(parent, item, y)
   row:SetHeight(ITEM_H)
   row.id, row.fallback = item[1], item[2]
 
-  local icon = S.Icon(row, 30)
+  local icon = S.Icon(row, ITEM_H - 6)
   icon:SetPoint("LEFT", 2, 0)
   row.icon = icon.tex
 
@@ -137,6 +145,39 @@ local function createPanel(f)
 
   local y = 46 + p.shift
   p.tiers, p.items = {}, {}
+  if ns.Modern and ns.Modern() then -- default theme: one card per reward goal, two by two
+    ITEM_H = 48
+    local w, h = (ns.PAGE_W - 28 - 14) / 2, 238
+    for i, tier in ipairs(TIERS) do
+      local card = CreateFrame("Frame", nil, p)
+      card:SetSize(w, h)
+      card:SetPoint("TOPLEFT", 14 + (i - 1) % 2 * (w + 14), -y - math.floor((i - 1) / 2) * (h + 14))
+      S.Card(card, 10)
+      local t = { goal = tier.goal, card = card }
+      t.glow = card:CreateTexture(nil, "BACKGROUND", nil, 1)
+      t.glow:SetTexture(S.MEDIA .. "Glow")
+      t.glow:SetBlendMode("ADD")
+      t.glow:SetPoint("CENTER", card, "TOPLEFT", 40, -36)
+      t.glow:SetSize(130, 130)
+      t.glow:SetVertexColor(S.Color(S.C.good))
+      t.glow:SetAlpha(0)
+      local num = S.Text(card, 30, "gold1")
+      num:SetPoint("LEFT", card, "TOPLEFT", 18, -32)
+      num:SetText(tier.goal)
+      t.label = S.Text(card, 14, "text")
+      t.label:SetPoint("LEFT", card, "TOPLEFT", 66, -24)
+      t.label:SetText(L[tier.label])
+      S.FitText(t.label, w - 66 - 74, 14)
+      t.count = S.Text(card, 12, "muted")
+      t.count:SetPoint("RIGHT", card, "TOPRIGHT", -16, -24)
+      t.bar = S.MiniBar(card, 6)
+      t.bar:SetPoint("TOPLEFT", 66, -40)
+      t.bar:SetPoint("TOPRIGHT", -16, -40)
+      p.tiers[i] = t
+      for k, item in ipairs(tier.items) do p.items[#p.items + 1] = createItem(card, item, 66 + (k - 1) * (ITEM_H + 6)) end
+    end
+    y = y + 2 * h + 14 + 14
+  else
   for _, tier in ipairs(TIERS) do
     p.tiers[#p.tiers + 1] = createTier(p, tier, y)
     y = y + TIER_H + 4
@@ -145,6 +186,7 @@ local function createPanel(f)
       y = y + ITEM_H
     end
     y = y + 8
+  end
   end
 
   local hint = S.Text(p, 11, "muted")

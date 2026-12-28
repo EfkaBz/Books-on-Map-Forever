@@ -268,7 +268,26 @@ end
 -- adds a window to the Escape list. Not under the gamepad interface: that shared list then taints the game menu
 -- (Myslot); B closes the window there
 function ns.CloseWithEscape(f)
-  if not gamepadUI() then tinsert(UISpecialFrames, f:GetName()) end
+  local name = f:GetName()
+  _G[name] = f -- (a window built again: the game keeps the first one under that name)
+  if not gamepadUI() and not tContains(UISpecialFrames, name) then tinsert(UISpecialFrames, name) end
+
+  -- its own key too: works with both interfaces and on a window built again. The game refuses to change who gets the
+  -- keys during a fight: the list above does the work then
+  if not (f.SetPropagateKeyboardInput and f.EnableKeyboard) then return end
+  local function listen()
+    if InCombatLockdown() then f:EnableKeyboard(false) return end
+    f:EnableKeyboard(true)
+    f:SetPropagateKeyboardInput(true)
+  end
+  f:HookScript("OnKeyDown", function(self, key)
+    if key ~= "ESCAPE" or InCombatLockdown() then return end
+    self:SetPropagateKeyboardInput(false) -- (or the game menu would open)
+    C_Timer.After(0, listen)
+    if self.close then self.close:Click() else S.Close(self) end
+  end)
+  f:HookScript("OnShow", listen)
+  listen()
 end
 
 -- actions of a book pin (map or minimap)

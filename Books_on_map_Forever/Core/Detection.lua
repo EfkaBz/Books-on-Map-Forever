@@ -1,14 +1,14 @@
 -- Books on map (Forever): automatic detection (bags, bank and library turn-ins)
 local _, ns = ...
 local L = ns.L
-local BOOKS = ns.BOOKS
+local BOOKS, ALL = ns.BOOKS, ns.ALL_BOOKS
 
 local function norm(s)
   -- French client: curly apostrophe and (narrow) no-break spaces before : ? !
   return ((s or ""):gsub("’", "'"):gsub("\194\160", ""):gsub("\226\128\175", ""):lower():gsub("[%s%p]", ""))
 end
 -- names in every language, computed before the names are localized
-for _, b in ipairs(BOOKS) do
+for _, b in ipairs(ALL) do
   b.norms = { norm(b.name) }
   for _, strings in pairs(ns.LOCALES) do
     if strings[b.name] then b.norms[#b.norms + 1] = norm(strings[b.name]) end
@@ -32,7 +32,7 @@ end
 local function matchItem(link, fn)
   local id = tonumber(link:match("item:(%d+)"))
   local n = norm(link:match("%[(.-)%]"))
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ALL) do
     local hit = id and b.item == id
     if not hit and n ~= "" then
       for _, bn in ipairs(b.norms) do
@@ -59,7 +59,7 @@ end
 -- bags first (a book just looted gets its toast), then books already stored in the bank (silent)
 local function scanBags()
   ns.ForEachBagItem(checkItem)
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ALL) do
     if not ns.IsDone(b) and ns.OwnsBook(b) then ns.SetDone(b, true, true) end
   end
 end
@@ -68,7 +68,7 @@ end
 local isDone = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
 local function scanQuests()
   if not isDone then return end
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ALL) do
     if b.quest and not ns.IsDone(b) and isDone(b.quest) then ns.SetDone(b, true, true) end
   end
 end
@@ -77,7 +77,7 @@ end
 -- Books only ticked by hand are unticked. Silent: one message at the end
 function ns.Rescan()
   local found = {}
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ALL) do
     if (b.quest and isDone and isDone(b.quest)) or ns.OwnsBook(b) then found[b] = true end
   end
   ns.ForEachBagItem(function(link) matchItem(link, function(b) found[b] = true end) end)
@@ -92,15 +92,15 @@ ns.bookByItem = bookByItem -- (also read by Baganator.lua)
 local function addBookLine(tt, link)
   local b = link and bookByItem[tonumber(link:match("item:(%d+)"))]
   if not b then return end
-  local set = b.set == 1 and L["Starting set"] or L[("Level %d set"):format(b.set)]
-  tt:AddLine(("|cff5cc8ff%s|r - %s |cff7f90ab(%s)|r"):format(L["Library book"],
+  local set = b.unconfirmed and L["not confirmed"] or b.set == 1 and L["Starting set"] or L[("Level %d set"):format(b.set)]
+  tt:AddLine((ns.Skin.HEX .. "%s|r - %s |cff7f90ab(%s)|r"):format(L["Library book"],
     ns.IsDone(b) and L["|cff00ff00collected|r"] or ("|cffff5555" .. L["missing"] .. "|r"), set))
   tt:Show()
 end
 
 -- (at login: the other faction's books are already removed)
 local function hookTooltips()
-  for _, b in ipairs(BOOKS) do
+  for _, b in ipairs(ALL) do
     if b.item then bookByItem[b.item] = b end
   end
   if TooltipDataProcessor and Enum and Enum.TooltipDataType then
@@ -125,7 +125,7 @@ function ns.InitDetection()
   f:RegisterEvent("QUEST_TURNED_IN")
   f:SetScript("OnEvent", function(_, event, questID)
     if event == "QUEST_TURNED_IN" then
-      for _, b in ipairs(BOOKS) do
+      for _, b in ipairs(ALL) do
         if b.quest == questID then ns.SetDone(b, true) end
       end
     else

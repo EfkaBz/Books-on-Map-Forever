@@ -51,7 +51,7 @@ local function createBlock(parent, width)
   bg:SetPoint("TOPLEFT")
   bg:SetPoint("TOPRIGHT")
   bg:SetHeight(HEADER_H)
-  S.Gradient(bg, { 0.30, 0.55, 0.88, 0.22 }, { 0.30, 0.55, 0.88, 0 }, true)
+  S.Gradient(bg, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0.22 }, { S.C.wash[1], S.C.wash[2], S.C.wash[3], 0 }, true)
   local accent = blk:CreateTexture(nil, "ARTWORK")
   accent:SetPoint("TOPLEFT")
   accent:SetSize(2, HEADER_H)
@@ -217,11 +217,15 @@ function ns.RefreshGroupPanel()
 end
 
 function ns.CreateGroupTab(f)
+  if ns.Modern and ns.Modern() then PANEL_W, PANEL_H = ns.PAGE_W, ns.PAGE_H end -- (default theme: a page of the window)
+  if ns.Modern and ns.Modern() then ICON, GAP = 32, 5 end
+  blocks, otherLines = {}, {} -- (the window can be built again)
   panel = ns.CreateSidePanel(f, L["Group"], PANEL_W)
   panel:SetHeight(PANEL_H + panel.shift)
 
   local legend = S.Text(panel, 11, "muted")
-  legend:SetPoint("TOP", 0, -44 - panel.shift)
+  if ns.Modern and ns.Modern() then legend:SetPoint("TOPLEFT", 14, -44 - panel.shift)
+  else legend:SetPoint("TOP", 0, -44 - panel.shift) end
   legend:SetJustifyH("CENTER")
   legend:SetText(L["Greyed out = missing  -  Click: map"])
   S.FitText(legend, PANEL_W - 24, 11)

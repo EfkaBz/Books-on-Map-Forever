@@ -201,7 +201,7 @@ local function updateTracker()
     tracker.arrow:Hide()
     return
   end
-  tracker.name:SetText(("|cff5cc8ff%d/%d|r  %s"):format(1, #route, s.book.name))
+  tracker.name:SetText((S.HEX .. "%d/%d|r  %s"):format(1, #route, s.book.name))
   local point = ns.NextPoint(s.loc) -- (a cave: its entrance first)
   local goal = point ~= s.loc and ns.LocWorld(point) or s
   tracker.where:SetText(("%s  |cff808080(%.1f, %.1f)|r"):format(point[4], point[2], point[3]))
@@ -229,7 +229,7 @@ end
 local function createTracker()
   local f = CreateFrame("Frame", "BooksOnMapForeverRoute", UIParent)
   f:SetSize(290, 96)
-  S.Shadow(f, 12, 0.5, { 0.12, 0.4, 0.95 })
+  S.Shadow(f, 12, 0.5, S.C.halo)
   S.Rounded(f, 12)
   S.EdgeGlow(f, 48, 0.15)
   f:SetClampedToScreen(true)
@@ -268,7 +268,7 @@ local function createTracker()
   f.where:SetWordWrap(false)
 
   f.dist = S.Text(f, 11, "accent")
-  f.dist:SetPoint("TOPRIGHT", f.arrow, "BOTTOMRIGHT", 0, -2)
+  f.dist:SetPoint("TOPRIGHT", f.arrow, "BOTTOMRIGHT", 0, -6)
   f.dist:SetJustifyH("RIGHT")
 
   local skip = smallButton(f, L["Skip"], function()

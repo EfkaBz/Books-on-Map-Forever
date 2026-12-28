@@ -27,7 +27,7 @@ end
 
 -- loc = {uiMapID, x, y, place} with 0-100 coordinates
 local function addTomTom(loc, title)
-  TomTom:AddWaypoint(loc[1], loc[2] / 100, loc[3] / 100, { title = title })
+  return TomTom:AddWaypoint(loc[1], loc[2] / 100, loc[3] / 100, { title = title })
 end
 
 -- our last journey in Shortest Path was the whole book route, not one book nor the exploration guide's areas
@@ -75,10 +75,31 @@ local function addStops(stops, loc, title)
   end
 end
 
--- TomTom's arrow follows the last waypoint added: the book first, then its entrance
+-- TomTom's arrow follows the last waypoint added: the book first, then its entrance.
+-- Returns that last waypoint and its title
 local function sendTomTom(loc, title)
   local list = points(loc)
-  for i = #list, 1, -1 do addTomTom(list[i], pointTitle(list[i], loc, title)) end
+  local uid, name
+  for i = #list, 1, -1 do
+    name = pointTitle(list[i], loc, title)
+    uid = addTomTom(list[i], name)
+  end
+  return uid, name
+end
+
+-- the whole route, last book first: the arrow ends on the first one
+local function sendRouteToTomTom(route)
+  local uid, name
+  for i = #route, 1, -1 do
+    uid, name = sendTomTom(route[i].loc, ("%d. %s"):format(i, route[i].book.name))
+  end
+  -- a waypoint TomTom already has doesn't take the arrow again (route sent twice): asked for
+  if uid and TomTom.SetCrazyArrow then
+    local profile = TomTom.profile and TomTom.profile.arrow
+    if not profile or profile.autoqueue ~= false then
+      pcall(TomTom.SetCrazyArrow, TomTom, uid, profile and profile.arrival or 15, name)
+    end
+  end
 end
 
 local function navigate(api, loc, title)
@@ -139,7 +160,7 @@ function ns.SendRouteWaypoints(route, forceTomTom)
     if not realTomTom() then notStarted() return end
   end
   if not realTomTom() then print(ns.PREFIX .. L["TomTom is not installed."]) return end
-  for i, s in ipairs(route) do sendTomTom(s.loc, ("%d. %s"):format(i, s.book.name)) end
+  sendRouteToTomTom(route)
   print(ns.PREFIX .. L["%d waypoints sent to TomTom."]:format(#route))
 end
 

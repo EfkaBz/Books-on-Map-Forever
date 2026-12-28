@@ -18,9 +18,18 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Wrench_01", "Bug fix",
-    "/bom next and the route window no longer say every book is collected when you are in a dungeon or have skipped the remaining books.",
+  { "INV_Misc_Bone_HumanSkull_01", "Hardcore mode",
+    "Its own icon and colors, skulls on the dangerous books and an advised level for each one. Found by itself on a hardcore realm, or chosen in the settings.",
+    "bad" },
+  { "INV_Misc_Book_11", "A guide for every race",
+    "Alliance and Horde, race by race: which book to start with and what comes next, in normal and in hardcore mode.",
+    "gold" },
+  { "INV_Misc_Map_01", "A new first launch",
+    "Choose your faction and your mode in an animated window. See it again with /bom intro.",
     "fill1" },
+  { "Spell_Holy_MagicalSentry", "A new interface",
+    "One window with a menu, your books as cards, a search, and light effects that can be turned off in the settings.",
+    "good" },
 }
 
 local frame
@@ -243,7 +252,7 @@ end
 
 -- Window ---------------------------------------------------------------------
 local function create()
-  local f = S.Window("BooksOnMapForeverWhatsNew", UIParent, W, 200, "Books on map |cff5cc8ffForever|r")
+  local f = S.Window("BooksOnMapForeverWhatsNew", UIParent, W, 200, "Books on map " .. S.HEX .. "Forever|r")
   f:SetPoint("CENTER", 0, 40)
   f:SetFrameStrata("FULLSCREEN_DIALOG")
   f:SetToplevel(true)
@@ -303,6 +312,7 @@ local function create()
   if f.inset then f.inset:SetPoint("BOTTOMRIGHT", -8, 52) end
 
   f:HookScript("OnShow", function(self)
+    history:SetShown(ns.ModuleOn("history"))
     playHero(self.hero)
     for i, card in ipairs(self.cards) do playCard(card, 0.25 + i * 0.12) end
     if SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN then pcall(PlaySound, SOUNDKIT.IG_QUEST_LIST_OPEN) end
@@ -324,7 +334,7 @@ function ns.InitWhatsNew()
   ns.global.newsSeen = v
   if not updated then return end
   C_Timer.After(6, function()
-    if ns.global.newsPopup then ns.ShowWhatsNew()
+    if ns.global.newsPopup and not ns.db.introPending then ns.ShowWhatsNew()
     else print(ns.PREFIX .. L["updated to v%s. /bom new: what's new"]:format(v)) end
   end)
 end

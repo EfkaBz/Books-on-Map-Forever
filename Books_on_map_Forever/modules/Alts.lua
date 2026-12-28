@@ -107,6 +107,7 @@ end
 
 -- "Your characters:" lines (map pin tooltip, link tooltip): who has it, who doesn't
 function ns.AddAltsTooltip(b, tt)
+  if b.unconfirmed or not ns.ModuleOn("alts") then return end -- (the books are still saved: Alt Dashboard reads them)
   tt = tt or GameTooltip
   local has, lacks = {}, {}
   for key, c in pairs(chars()) do
@@ -323,7 +324,7 @@ local function createAltDashboardCard(p)
   card.icon:SetPoint("LEFT", 10, 0)
   card.title = S.Text(card, 12, "gold")
   card.title:SetPoint("TOPLEFT", card.icon, "TOPRIGHT", 10, 1)
-  card.title:SetText("Alt Dashboard |cff5cc8ffForever|r")
+  card.title:SetText("Alt Dashboard " .. S.HEX .. "Forever|r")
   card.text = S.Text(card, 10, "muted")
   card.text:SetPoint("TOPLEFT", card.title, "BOTTOMLEFT", 0, -3)
   card.text:SetPoint("RIGHT", -10, 0)
@@ -337,6 +338,9 @@ local function createAltDashboardCard(p)
 end
 
 function ns.CreateAltsTab(f)
+  if ns.Modern and ns.Modern() then PANEL_W, PANEL_H = ns.PAGE_W, ns.PAGE_H end -- (default theme: a page of the window)
+  if ns.Modern and ns.Modern() then ICON, GAP = 32, 5 end
+  blocks = {} -- (the window can be built again)
   panel = ns.CreateSidePanel(f, L["Characters"], PANEL_W)
   panel:SetHeight(PANEL_H + panel.shift)
   local y = 46 + panel.shift

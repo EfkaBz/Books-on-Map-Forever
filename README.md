@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/animated.gif" alt="Books on Map Forever" width="900">
+  <img src="screenshots/books_on_map_animated.gif" alt="Books on Map Forever" width="900">
 </p>
 
 ## English
@@ -23,6 +23,10 @@ Books on map shows every library book on your world map and minimap, checks them
 
 ### Features
 
+- **New interface (3.0.0):** one window with a menu, your books as cards, a progress ring, your next reward, and a search by book or place.
+- **Hardcore mode (3.0.0):** detected on a hardcore realm or chosen in the settings, with its own colors, one to three skulls on the dangerous books, an advised level for each one and a safer order.
+- **Race guides (3.0.0):** Alliance, Horde and every race, Skyborne included, in normal and in hardcore mode.
+- **First launch (3.0.0):** choose your faction and your mode in an animated window, once for each new character.
 - **Map and minimap:** every book at its exact location.
 - **Automatic detection:** books in your bags and books handed in to the library are checked off automatically.
 - **Optimized route:** a tracker with an arrow and the distance to your next missing book, with optional Shortest Path guidance or TomTom waypoints.
@@ -40,21 +44,28 @@ Books on map shows every library book on your world map and minimap, checks them
 - **Two themes:** the addon's own animated look, or the game's Forever interface.
 - **Gamepad and key bindings:** browse the windows with a gamepad, and bind keys to the main actions.
 - **Ten languages:** English, French, German, Spanish, Italian, Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese. The addon follows your game language, or you can pick another one in the menu at the top of the window.
+- **Modules:** Exploration, Group, Guild, History and Characters can each be turned off.
+- **Two unconfirmed books:** listed apart with a warning, because they may not be lootable. They don't count in the 38 books.
 - **Data broker support:** works with Titan Panel, ChocolateBar, ElvUI, Bazooka and similar addons.
 
 ### Screenshots
 
 <p align="center">
-  <img src="screenshots/banner.png" alt="Books on Map Forever" width="900"><br><br>
-  <img src="screenshots/book_tracker.png" alt="Book tracker" width="900"><br><br>
-  <img src="screenshots/rewards.png" alt="Rewards" width="900"><br><br>
-  <img src="screenshots/group_mode.png" alt="Group mode" width="900"><br><br>
-  <img src="screenshots/languages.png" alt="Languages" width="900">
+  <img src="screenshots/01_banner.jpg" alt="Books on Map Forever" width="900"><br><br>
+  <img src="screenshots/02_book_tracker.jpg" alt="Book tracker" width="900"><br><br>
+  <img src="screenshots/03_map_and_route.jpg" alt="Map and route" width="900"><br><br>
+  <img src="screenshots/04_hardcore.jpg" alt="Hardcore mode" width="900"><br><br>
+  <img src="screenshots/05_race_guides.jpg" alt="Race guides" width="900"><br><br>
+  <img src="screenshots/06_rewards.jpg" alt="Rewards" width="900"><br><br>
+  <img src="screenshots/07_exploration.jpg" alt="Exploration" width="900"><br><br>
+  <img src="screenshots/08_group_and_guild.jpg" alt="Group and guild" width="900"><br><br>
+  <img src="screenshots/09_first_launch.jpg" alt="First launch" width="900"><br><br>
+  <img src="screenshots/10_two_themes.jpg" alt="Two themes" width="900">
 </p>
 
 ### Installation
 
-Copy the `Books_on_map_Forever` folder into `Interface\AddOns`, then restart the game or reload your interface.
+Copy the `Books_on_map_Forever` folder into `Interface\AddOns`, then restart the game.
 
 ### Mouse controls
 
@@ -93,6 +104,9 @@ You can use `/bom` or `/books`.
 | `/bom explore guide` | Guide through every undiscovered area of your zone |
 | `/bom explore reset` | Forget the areas counted as discovered by mistake (flown over before 2.5.2) |
 | `/bom history`, `alts`, `guild`, `group`, `rewards` | Open that tab |
+| `/bom guide` | Open the race guides |
+| `/bom settings` | Open the settings |
+| `/bom intro` | Play the introduction again |
 | `/bom new` | Show what's new in this version |
 | `/bom welcome` | Open the welcome page again |
 | `/bom test` | Preview the reward goal and nearby alerts |
@@ -123,6 +137,10 @@ Books on map affiche tous les livres de la bibliothèque sur la carte du monde e
 
 ### Fonctionnalités
 
+- **Nouvelle interface (3.0.0) :** une seule fenêtre avec un menu, vos livres en cartes, un anneau de progression, votre prochaine récompense et une recherche par livre ou par lieu.
+- **Mode hardcore (3.0.0) :** détecté sur un royaume hardcore ou choisi dans les réglages, avec ses propres couleurs, un à trois crânes sur les livres dangereux, un niveau conseillé pour chacun et un ordre plus sûr.
+- **Guides par race (3.0.0) :** Alliance, Horde et chaque race, Skyborne compris, en normal et en hardcore.
+- **Premier lancement (3.0.0) :** choisissez votre faction et votre mode dans une fenêtre animée, une fois pour chaque nouveau personnage.
 - **Carte et minimap :** chaque livre à son emplacement exact.
 - **Détection automatique :** les livres dans vos sacs et ceux rendus à la bibliothèque sont cochés tout seuls.
 - **Route optimisée :** un suivi avec une flèche et la distance jusqu'au prochain livre manquant, avec un guidage Shortest Path ou des points TomTom en option.
@@ -140,11 +158,13 @@ Books on map affiche tous les livres de la bibliothèque sur la carte du monde e
 - **Deux thèmes :** l'interface animée de l'addon, ou l'interface Forever du jeu.
 - **Manette et raccourcis :** parcourez les fenêtres à la manette et associez des touches aux actions principales.
 - **Dix langues :** anglais, français, allemand, espagnol, italien, portugais, russe, coréen, chinois simplifié et chinois traditionnel. L'addon suit la langue de votre jeu, ou vous pouvez en choisir une autre dans le menu en haut de la fenêtre.
+- **Modules :** Exploration, Groupe, Guilde, Historique et Personnages se désactivent un par un.
+- **Deux livres non confirmés :** listés à part avec un avertissement, car ils ne sont peut-être pas ramassables. Ils ne comptent pas dans les 38 livres.
 - **Compatible Data Broker :** fonctionne avec Titan Panel, ChocolateBar, ElvUI, Bazooka et les addons similaires.
 
 ### Installation
 
-Copiez le dossier `Books_on_map_Forever` dans `Interface\AddOns`, puis relancez le jeu ou rechargez l'interface.
+Copiez le dossier `Books_on_map_Forever` dans `Interface\AddOns`, puis relancez le jeu.
 
 ### Commandes à la souris
 
@@ -183,6 +203,9 @@ Vous pouvez utiliser `/bom` ou `/books`.
 | `/bom explore guide` | Guider à travers toutes les sous-zones non découvertes de votre zone |
 | `/bom explore reset` | Oublier les sous-zones comptées comme découvertes par erreur (survolées avant la 2.5.2) |
 | `/bom history`, `alts`, `guild`, `group`, `rewards` | Ouvrir cet onglet |
+| `/bom guide` | Ouvrir les guides par race |
+| `/bom settings` | Ouvrir les réglages |
+| `/bom intro` | Revoir l'introduction |
 | `/bom new` | Voir les nouveautés de cette version |
 | `/bom welcome` (ou `/bom bvn`) | Rouvrir la page d'accueil |
 | `/bom test` | Prévisualiser les alertes de palier et de proximité |
