@@ -15,6 +15,7 @@ ns.CONTINENTS = { [1414] = true, [1415] = true } -- Kalimdor, Eastern Kingdoms
 -- item = itemID (optional, detects pickup in any language); quest = questID of the library turn-in (optional, detects books already handed in)
 -- faction = "Alliance" / "Horde" (optional): book only lootable by that faction, removed for the other one
 -- warn, warnFaction (optional): red line in the book's tooltip, for that faction
+-- hint (optional): green line in the book's tooltip, how to get it
 -- unconfirmed (optional): see ns.EXTRA_BOOKS
 -- locs = { {mapID, x, y, place}, ... } (place: English, translated by Locales\*.lua)
 --   entrance = {mapID, x, y, place} (optional): where to go first (cave); locs are alternatives, the entrance isn't one
@@ -50,6 +51,9 @@ ns.BOOKS = {
   { key = "weblies", item = 215816, quest = 79949, set = 35, icon = "inv_misc_note_05", name = "A Web of Lies: Debunking Myths and Legends", locs = { { ARATHI, 73.6, 65.2, "Witherbark Village, Arathi Highlands" } } },
   { key = "demons", item = 215817, quest = 79950, set = 35, icon = "inv_misc_book_01", name = "Demons and You", locs = { { DESOLACE, 55.1, 26.2, "Thunder Axe Fortress, Desolace" } } },
   { key = "mummies", item = 215820, quest = 79951, set = 35, icon = "inv_scroll_01", name = "Mummies: A Guide to the Unsavory Undead", locs = { { BADLANDS, 56.7, 39.9, "Badlands" } } },
+  { key = "luddite", item = 215824, quest = 79953, set = 35, icon = "inv_misc_book_10", name = "A Ludite's Guide to Caring for Your Demonic Pet",
+    hint = "No key needed: stand right against the cage and take the book through the bars.",
+    locs = { { SWAMP, 61.4, 22.4, "In a cage, Fallow Sanctuary, Swamp of Sorrows" } } },
 
   -- Level 45 set
   { key = "sanguine", item = 220345, quest = 81947, set = 45, icon = "inv_misc_book_06", name = "Sanguine Sorcery", locs = { { SWAMP, 70.0, 51.0, "Top of the Sunken Temple, Swamp of Sorrows" } } },
@@ -75,7 +79,6 @@ ns.BOOKS = {
 -- confirmed they can be looted. Listed and shown on the map with a warning; never counted in the total, the
 -- rewards, the route, the nearby alerts or what is sent to the group and the guild
 ns.EXTRA_BOOKS = {
-  { key = "luddite", item = 215824, quest = 79953, set = 0, unconfirmed = true, icon = "inv_misc_book_10", name = "A Ludite's Guide to Caring for Your Demonic Pet", locs = { { SWAMP, 61.4, 22.4, "In a cage, Fallow Sanctuary, Swamp of Sorrows" } } },
   { key = "liminal", item = 220347, quest = 81951, set = 0, unconfirmed = true, icon = "inv_misc_book_08", name = "The Liminal and the Arcane", locs = { { FERALAS, 50.6, 15.7, "Jademir Lake, Feralas" } } },
 }
 

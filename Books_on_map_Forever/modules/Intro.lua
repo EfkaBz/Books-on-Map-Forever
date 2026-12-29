@@ -292,6 +292,12 @@ local function create()
   f:Hide()
   S.Shadow(f, 22, 0.75, C.halo)
   S.Rounded(f, 12, C.bg1, C.bg2, C.trim)
+  -- closed by the player (Skip, Escape): the only way, with a chosen mode, for the intro not to come back
+  function f:Dismiss()
+    self.finished = true
+    S.Close(self)
+  end
+  f.close = { Click = function() f:Dismiss() end } -- (what Escape calls, Gamepad.lua)
   ns.CloseWithEscape(f)
 
   local stage = clipped(f)
@@ -352,7 +358,7 @@ local function create()
   f.title = S.Text(over, 28, "text")
   f.title:SetPoint("TOP", 0, -26)
   f.title:SetJustifyH("CENTER")
-  f.skip = S.Button(over, L["Skip"], 100, 24, function() S.Close(f) end)
+  f.skip = S.Button(over, L["Skip"], 100, 24, function() f:Dismiss() end)
   f.skip:SetPoint("BOTTOMRIGHT", -16, 20)
   f.back = S.Button(over, L["Back"], 100, 24, function() f:ShowFactions() end)
   f.back:SetPoint("BOTTOMLEFT", 16, 20)
@@ -465,6 +471,7 @@ local function create()
   function f:PickMode(index)
     if self.step ~= 2 then return end
     self.step = 3
+    self.finished = true
     local c, data = self.cards[index], MODES[index]
     local before = ns.IsHardcore()
     ns.SetMode(data.id)
@@ -541,6 +548,12 @@ local function create()
 
   f:SetScript("OnHide", function(self)
     for _, key in ipairs({ self, self.seam, self.sides, self.final }) do S.StopTween(key) end
+    self:Hide() -- (when the whole interface was hidden, it would come back frozen)
+    -- hidden by the game and not by the player (the cinematic of a new character): it plays again afterwards
+    if not self.finished and ns.db.introPending then
+      C_Timer.After(1, ns.StartIntro)
+      return
+    end
     ns.global.introSeen = true
     ns.db.introPending = nil
     if ns.global.welcomeSeen == nil then ns.global.welcomeSeen = ns.global.newsSeen or "intro" end
@@ -559,6 +572,7 @@ function ns.ShowIntro()
   if open and open:IsShown() then open:Hide() end
   frame = frame or create()
   local f = frame
+  f.finished = nil
   S.StopTween(f)
   f.final:Hide()
   f.modes:Hide()
@@ -580,8 +594,16 @@ function ns.ShowIntro()
   S.Tween(f.logo, { dur = 0.8, from = 40, to = 142, ease = "outBack", set = function(v) f.logo:SetSize(v, v) end })
 end
 
--- first launch: never in the middle of a fight
+-- the cinematic of a new character (or any other): the interface is hidden behind it
+local function inCinematic()
+  return not UIParent:IsVisible() or (InCinematic and InCinematic())
+    or (CinematicFrame and CinematicFrame:IsShown()) or (MovieFrame and MovieFrame:IsShown())
+end
+
+-- first launch: never in the middle of a fight, nor during a cinematic
 function ns.StartIntro()
+  if not ns.db.introPending then return end -- (already seen in the meantime, with /bom intro)
   if InCombatLockdown() then C_Timer.After(5, ns.StartIntro) return end
+  if inCinematic() then C_Timer.After(1, ns.StartIntro) return end
   ns.ShowIntro()
 end

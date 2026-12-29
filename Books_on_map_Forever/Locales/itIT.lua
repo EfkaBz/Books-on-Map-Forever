@@ -518,3 +518,10 @@ L["Next reward"] = "Prossima ricompensa"
 L["All the rewards are unlocked"] = "Tutte le ricompense sono sbloccate"
 L["Search a book or a place"] = "Cerca un libro o un luogo"
 L["No book found"] = "Nessun libro trovato"
+
+-- 3.0.1
+L["No key needed: stand right against the cage and take the book through the bars."] = "Non serve la chiave: mettiti contro la gabbia e prendi il libro attraverso le sbarre."
+L["A 39th book"] = "Un 39º libro"
+L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "A Ludite's Guide to Caring for Your Demonic Pet, nella Palude del Dolore, è confermato: ora conta nel totale, nel percorso e nelle guide. Per la gabbia non serve la chiave."
+L["New characters"] = "Nuovi personaggi"
+L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "La finestra per scegliere fazione e modalità ora aspetta la fine del filmato iniziale."

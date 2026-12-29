@@ -47,7 +47,7 @@ Books on map shows every library book on your world map and minimap, checks them
 - **Gamepad and key bindings:** browse the windows with a gamepad, and bind keys to the main actions.
 - **Ten languages:** English, French, German, Spanish, Italian, Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese. The addon follows your game language, or you can pick another one in the menu at the top of the window.
 - **Modules:** Exploration, Group, Guild, History and Characters can each be turned off.
-- **Two unconfirmed books:** listed apart with a warning, because they may not be lootable. They don't count in the 38 books.
+- **One unconfirmed book:** The Liminal and the Arcane is listed apart with a warning, because it may not be lootable. It doesn't count in the 39 books.
 - **Data broker support:** works with Titan Panel, ChocolateBar, ElvUI, Bazooka and similar addons.
 
 ### Screenshots
@@ -167,7 +167,7 @@ Les captures d'écran sont [plus haut](#screenshots).
 - **Manette et raccourcis :** parcourez les fenêtres à la manette et associez des touches aux actions principales.
 - **Dix langues :** anglais, français, allemand, espagnol, italien, portugais, russe, coréen, chinois simplifié et chinois traditionnel. L'addon suit la langue de votre jeu, ou vous pouvez en choisir une autre dans le menu en haut de la fenêtre.
 - **Modules :** Exploration, Groupe, Guilde, Historique et Personnages se désactivent un par un.
-- **Deux livres non confirmés :** listés à part avec un avertissement, car ils ne sont peut-être pas ramassables. Ils ne comptent pas dans les 38 livres.
+- **Un livre non confirmé :** « Le liminal et l’arcane » est listé à part avec un avertissement, car il n'est peut-être pas ramassable. Il ne compte pas dans les 39 livres.
 - **Compatible Data Broker :** fonctionne avec Titan Panel, ChocolateBar, ElvUI, Bazooka et les addons similaires.
 
 ### Installation

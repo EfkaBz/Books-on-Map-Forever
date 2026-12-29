@@ -33,6 +33,7 @@ local function localizeBooks()
       if loc.entrance then loc.entrance[4] = L[loc.entrance[4]] end
     end
     if b.warn then b.warn = L[b.warn] end
+    if b.hint then b.hint = L[b.hint] end
   end
 end
 
@@ -197,11 +198,12 @@ end
 
 -- Book places --------------------------------------------------------------
 -- red line under a book's place, for the faction that has trouble there (b.warn, b.warnFaction);
--- orange one for a book nobody confirmed
+-- orange one for a book nobody confirmed; green one to say how to get it (b.hint)
 function ns.AddWarning(b, tt)
   if b.unconfirmed then
     tt:AddLine(L["Not confirmed: this book is in the game because Forever uses the Season of Discovery database, but it may not be lootable. It doesn't count in the total."], 1, 0.6, 0.2, true)
   end
+  if b.hint then tt:AddLine(b.hint, 0.5, 1, 0.5, true) end
   if b.warn and UnitFactionGroup("player") == b.warnFaction then tt:AddLine(b.warn, 1, 0.3, 0.3, true) end
   if ns.IsHardcore() and ns.AddDanger then ns.AddDanger(b, tt) end -- (Guides.lua)
 end

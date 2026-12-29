@@ -18,18 +18,12 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Bone_HumanSkull_01", "Hardcore mode",
-    "Its own icon and colors, skulls on the dangerous books and an advised level for each one. Found by itself on a hardcore realm, or chosen in the settings.",
-    "bad" },
-  { "INV_Misc_Book_11", "A guide for every race",
-    "Alliance and Horde, race by race: which book to start with and what comes next, in normal and in hardcore mode.",
+  { "INV_Misc_Book_10", "A 39th book",
+    "A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage.",
     "gold" },
-  { "INV_Misc_Map_01", "A new first launch",
-    "Choose your faction and your mode in an animated window. See it again with /bom intro.",
+  { "INV_Misc_Wrench_01", "New characters",
+    "The window to choose your faction and your mode now waits for the end of the opening cinematic.",
     "fill1" },
-  { "Spell_Holy_MagicalSentry", "A new interface",
-    "One window with a menu, your books as cards, a search, and light effects that can be turned off in the settings.",
-    "good" },
 }
 
 local frame

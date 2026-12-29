@@ -520,3 +520,10 @@ L["Next reward"] = "下一个奖励"
 L["All the rewards are unlocked"] = "所有奖励均已解锁"
 L["Search a book or a place"] = "搜索书籍或地点"
 L["No book found"] = "未找到书籍"
+
+-- 3.0.1
+L["No key needed: stand right against the cage and take the book through the bars."] = "不需要钥匙：紧贴笼子站立，隔着栏杆即可拿到书。"
+L["A 39th book"] = "第39本书"
+L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "悲伤沼泽的《守旧者的恶魔宠物照护指南》已确认：现在计入总数、路线和指南。笼子不需要钥匙。"
+L["New characters"] = "新角色"
+L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "选择阵营和模式的窗口现在会等待开场动画结束。"

@@ -520,3 +520,10 @@ L["Next reward"] = "Следующая награда"
 L["All the rewards are unlocked"] = "Все награды получены"
 L["Search a book or a place"] = "Найти книгу или место"
 L["No book found"] = "Книги не найдены"
+
+-- 3.0.1
+L["No key needed: stand right against the cage and take the book through the bars."] = "Ключ не нужен: встаньте вплотную к клетке и возьмите книгу через прутья."
+L["A 39th book"] = "39-я книга"
+L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "Книга «Демонические питомцы: содержание и уход» в Болоте Печали подтверждена: теперь она учитывается в общем числе, маршруте и руководствах. Ключ от клетки не нужен."
+L["New characters"] = "Новые персонажи"
+L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "Окно выбора фракции и режима теперь ждёт окончания вступительного ролика."

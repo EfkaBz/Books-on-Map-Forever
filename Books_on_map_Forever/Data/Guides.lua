@@ -29,6 +29,7 @@ ns.BOOK_INFO = {
   weblies = { lv = 34, hc = 37, danger = 1, enemies = "32-34" },
   demons = { lv = 32, hc = 35, danger = 2, enemies = "30-32" },
   mummies = { lv = 38, hc = 40, danger = 0, tips = { "safe" } },
+  luddite = { lv = 38, hc = 42, danger = 1 },
   sanguine = { lv = 42, hc = 46, danger = 1, tips = { "swim", "dungeon" } },
   tidesages = { lv = 45, hc = 48, danger = 2, enemies = "44-45" },
   etiquette = { lv = 46, hc = 49, danger = 1, enemies = "45-46" },
@@ -63,7 +64,7 @@ ns.TIPS = {
 -- after the first books (ordered by race), the same path for everyone; the levels are the headers
 ns.GUIDE_STAGES = {
   { "20-30", { "goaz", "anatomie" } },
-  { "30-40", { "geomancie", "demons", "weblies", "rwl", "defensive", "mummies" } },
+  { "30-40", { "geomancie", "demons", "weblies", "rwl", "defensive", "mummies", "luddite" } },
   { "40-50", { "basilics", "sanguine", "venomous", "tidesages", "mindmetal", "etiquette" } },
   { "50-60", { "conjurer", "undeadpotatoes", "necromancy", "stonewrought", "magma", "kalimdor", "kaboom", "studylight",
     "knightlady", "scourge" } },
