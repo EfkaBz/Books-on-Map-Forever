@@ -522,8 +522,12 @@ L["Search a book or a place"] = "Buch oder Ort suchen"
 L["No book found"] = "Kein Buch gefunden"
 
 -- 3.0.1
-L["No key needed: stand right against the cage and take the book through the bars."] = "Kein Schlüssel nötig: Stellt euch direkt an den Käfig und nehmt das Buch durch die Gitterstäbe."
+L["No key needed: stand right against the cage and take the book through the bars. Otherwise, only a mage can open the cage: its key is mage only."] = "Kein Schlüssel nötig: Stellt euch direkt an den Käfig und nehmt das Buch durch die Gitterstäbe. Ansonsten kann nur ein Magier den Käfig öffnen: Der Schlüssel ist Magiern vorbehalten."
 L["A 39th book"] = "Ein 39. Buch"
 L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "Anleitung zur Pflege eines dämonischen Begleiters für Anfänger, in den Sümpfen des Elends, ist bestätigt: Es zählt jetzt zur Gesamtzahl, zur Route und zu den Anleitungen. Für den Käfig braucht ihr keinen Schlüssel."
 L["New characters"] = "Neue Charaktere"
 L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "Das Fenster zur Wahl von Fraktion und Modus wartet jetzt das Ende der Eröffnungssequenz ab."
+
+-- 3.0.2
+L["The key of the cage"] = "Der Schlüssel des Käfigs"
+L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "Der Tooltip des Buches im Käfig, in den Sümpfen des Elends, sagt jetzt: Könnt ihr es nicht durch die Gitterstäbe nehmen, kann nur ein Magier den Käfig öffnen."

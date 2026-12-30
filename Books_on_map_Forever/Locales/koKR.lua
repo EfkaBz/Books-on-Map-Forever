@@ -522,8 +522,12 @@ L["Search a book or a place"] = "책 또는 장소 검색"
 L["No book found"] = "책을 찾을 수 없습니다"
 
 -- 3.0.1
-L["No key needed: stand right against the cage and take the book through the bars."] = "열쇠가 필요 없습니다: 우리에 바짝 붙어 창살 사이로 책을 집으세요."
+L["No key needed: stand right against the cage and take the book through the bars. Otherwise, only a mage can open the cage: its key is mage only."] = "열쇠가 필요 없습니다: 우리에 바짝 붙어 창살 사이로 책을 집으세요. 그렇지 않으면 마법사만 우리를 열 수 있습니다: 열쇠가 마법사 전용입니다."
 L["A 39th book"] = "39번째 책"
 L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "슬픔의 늪에 있는 루디트의 악마 소환수 관리법이 확인되었습니다: 이제 전체 권수, 경로, 안내서에 포함됩니다. 우리를 여는 열쇠는 필요 없습니다."
 L["New characters"] = "새 캐릭터"
 L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "진영과 모드를 고르는 창이 이제 오프닝 영상이 끝날 때까지 기다립니다."
+
+-- 3.0.2
+L["The key of the cage"] = "우리의 열쇠"
+L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "이제 슬픔의 늪 우리 안에 있는 책의 툴팁에, 창살 사이로 책을 집을 수 없다면 마법사만 우리를 열 수 있다고 표시됩니다."

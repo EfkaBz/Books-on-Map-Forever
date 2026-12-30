@@ -52,7 +52,7 @@ ns.BOOKS = {
   { key = "demons", item = 215817, quest = 79950, set = 35, icon = "inv_misc_book_01", name = "Demons and You", locs = { { DESOLACE, 55.1, 26.2, "Thunder Axe Fortress, Desolace" } } },
   { key = "mummies", item = 215820, quest = 79951, set = 35, icon = "inv_scroll_01", name = "Mummies: A Guide to the Unsavory Undead", locs = { { BADLANDS, 56.7, 39.9, "Badlands" } } },
   { key = "luddite", item = 215824, quest = 79953, set = 35, icon = "inv_misc_book_10", name = "A Ludite's Guide to Caring for Your Demonic Pet",
-    hint = "No key needed: stand right against the cage and take the book through the bars.",
+    hint = "No key needed: stand right against the cage and take the book through the bars. Otherwise, only a mage can open the cage: its key is mage only.",
     locs = { { SWAMP, 61.4, 22.4, "In a cage, Fallow Sanctuary, Swamp of Sorrows" } } },
 
   -- Level 45 set

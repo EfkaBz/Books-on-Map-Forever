@@ -18,12 +18,9 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Book_10", "A 39th book",
-    "A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage.",
+  { "INV_Misc_Key_03", "The key of the cage",
+    "The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage.",
     "gold" },
-  { "INV_Misc_Wrench_01", "New characters",
-    "The window to choose your faction and your mode now waits for the end of the opening cinematic.",
-    "fill1" },
 }
 
 local frame

@@ -522,8 +522,12 @@ L["Search a book or a place"] = "Найти книгу или место"
 L["No book found"] = "Книги не найдены"
 
 -- 3.0.1
-L["No key needed: stand right against the cage and take the book through the bars."] = "Ключ не нужен: встаньте вплотную к клетке и возьмите книгу через прутья."
+L["No key needed: stand right against the cage and take the book through the bars. Otherwise, only a mage can open the cage: its key is mage only."] = "Ключ не нужен: встаньте вплотную к клетке и возьмите книгу через прутья. Иначе клетку может открыть только маг: ключ предназначен только для магов."
 L["A 39th book"] = "39-я книга"
 L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "Книга «Демонические питомцы: содержание и уход» в Болоте Печали подтверждена: теперь она учитывается в общем числе, маршруте и руководствах. Ключ от клетки не нужен."
 L["New characters"] = "Новые персонажи"
 L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "Окно выбора фракции и режима теперь ждёт окончания вступительного ролика."
+
+-- 3.0.2
+L["The key of the cage"] = "Ключ от клетки"
+L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "В подсказке книги в клетке, в Болоте Печали, теперь сказано: если её не удаётся взять через прутья, открыть клетку может только маг."

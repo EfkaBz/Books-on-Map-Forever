@@ -522,8 +522,12 @@ L["Search a book or a place"] = "搜尋書籍或地點"
 L["No book found"] = "找不到書籍"
 
 -- 3.0.1
-L["No key needed: stand right against the cage and take the book through the bars."] = "不需要鑰匙：緊貼籠子站立，隔著欄杆即可拿到書。"
+L["No key needed: stand right against the cage and take the book through the bars. Otherwise, only a mage can open the cage: its key is mage only."] = "不需要鑰匙：緊貼籠子站立，隔著欄杆即可拿到書。否則只有法師能打開籠子：鑰匙僅限法師使用。"
 L["A 39th book"] = "第39本書"
 L["A Ludite's Guide to Caring for Your Demonic Pet, in the Swamp of Sorrows, is confirmed: it now counts in the total, the route and the guides. No key needed for its cage."] = "悲傷沼澤的盧德的惡魔寵物照護指南已確認：現在計入總數、路線和指南。籠子不需要鑰匙。"
 L["New characters"] = "新角色"
 L["The window to choose your faction and your mode now waits for the end of the opening cinematic."] = "選擇陣營和模式的視窗現在會等待開場動畫結束。"
+
+-- 3.0.2
+L["The key of the cage"] = "籠子的鑰匙"
+L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "悲傷沼澤籠中書籍的提示現在會說明：如果無法隔著欄杆拿到書，只有法師能打開籠子。"
