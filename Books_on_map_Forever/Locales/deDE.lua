@@ -531,3 +531,7 @@ L["The window to choose your faction and your mode now waits for the end of the 
 -- 3.0.2
 L["The key of the cage"] = "Der Schlüssel des Käfigs"
 L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "Der Tooltip des Buches im Käfig, in den Sümpfen des Elends, sagt jetzt: Könnt ihr es nicht durch die Gitterstäbe nehmen, kann nur ein Magier den Käfig öffnen."
+
+-- 3.0.3
+L["New Discord link"] = "Neuer Discord-Link"
+L["The Bug button now gives our new Discord link: it takes you straight to the server and gives you the add-on role."] = "Der Bug-Button enthält jetzt unseren neuen Discord-Link: Er führt direkt auf den Server und gibt dir die Add-on-Rolle."

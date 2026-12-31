@@ -35,7 +35,7 @@ StaticPopupDialogs.BOOKSONMAPFOREVER_RELOAD = {
 }
 
 -- Report a bug: the game can't open links, so the Discord invite is shown selected, ready to copy
-ns.DISCORD = "https://discord.com/invite/2WXxyC84NJ"
+ns.DISCORD = "https://discord.gg/SdFjskmcKp"
 StaticPopupDialogs.BOOKSONMAPFOREVER_BUG = {
   text = "",
   button1 = CLOSE,

@@ -531,3 +531,7 @@ L["The window to choose your faction and your mode now waits for the end of the 
 -- 3.0.2
 L["The key of the cage"] = "Ключ от клетки"
 L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "В подсказке книги в клетке, в Болоте Печали, теперь сказано: если её не удаётся взять через прутья, открыть клетку может только маг."
+
+-- 3.0.3
+L["New Discord link"] = "Новая ссылка на Discord"
+L["The Bug button now gives our new Discord link: it takes you straight to the server and gives you the add-on role."] = "Кнопка «Баг» теперь показывает нашу новую ссылку на Discord: она ведёт прямо на сервер и выдаёт роль аддона."

@@ -531,3 +531,7 @@ L["The window to choose your faction and your mode now waits for the end of the 
 -- 3.0.2
 L["The key of the cage"] = "우리의 열쇠"
 L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "이제 슬픔의 늪 우리 안에 있는 책의 툴팁에, 창살 사이로 책을 집을 수 없다면 마법사만 우리를 열 수 있다고 표시됩니다."
+
+-- 3.0.3
+L["New Discord link"] = "새 Discord 링크"
+L["The Bug button now gives our new Discord link: it takes you straight to the server and gives you the add-on role."] = "버그 버튼이 이제 새 Discord 링크를 보여 줍니다. 서버로 바로 이동하며 애드온 역할을 받게 됩니다."

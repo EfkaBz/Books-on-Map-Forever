@@ -18,8 +18,8 @@ local SPARKS = 14
 -- the new things of this version: icon, title, text (English keys, translated in the locales),
 -- color (a palette key of the skin)
 local NEWS = {
-  { "INV_Misc_Key_03", "The key of the cage",
-    "The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage.",
+  { "INV_Letter_15", "New Discord link",
+    "The Bug button now gives our new Discord link: it takes you straight to the server and gives you the add-on role.",
     "gold" },
 }
 

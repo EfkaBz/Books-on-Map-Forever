@@ -531,3 +531,7 @@ L["The window to choose your faction and your mode now waits for the end of the 
 -- 3.0.2
 L["The key of the cage"] = "笼子的钥匙"
 L["The tooltip of the caged book, in the Swamp of Sorrows, now says that if you can't take it through the bars, only a mage can open the cage."] = "悲伤沼泽笼中书籍的提示现在会说明：如果无法隔着栏杆拿到书，只有法师能打开笼子。"
+
+-- 3.0.3
+L["New Discord link"] = "新的 Discord 链接"
+L["The Bug button now gives our new Discord link: it takes you straight to the server and gives you the add-on role."] = "报错按钮现在提供新的 Discord 链接：直接进入服务器，并获得插件身份组。"
