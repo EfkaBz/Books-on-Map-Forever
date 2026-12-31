@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#français">Français</a> · <a href="https://www.curseforge.com/wow/addons/books-on-map-forever">CurseForge</a> · <a href="https://discord.com/invite/2WXxyC84NJ">Discord</a>
+  <a href="#english">English</a> · <a href="#français">Français</a> · <a href="https://www.curseforge.com/wow/addons/books-on-map-forever">CurseForge</a> · <a href="https://discord.gg/SdFjskmcKp">Discord</a>
 </p>
 
 <p align="center">
@@ -127,7 +127,7 @@ Books on map works without them.
 
 ### Language feedback
 
-Spotted a wrong or awkward translation? Leave a comment on CurseForge or come tell us on [Discord](https://discord.com/invite/2WXxyC84NJ).
+Spotted a wrong or awkward translation? Leave a comment on CurseForge or come tell us on [Discord](https://discord.gg/SdFjskmcKp).
 
 ### Copyright
 
@@ -232,7 +232,7 @@ Books on map fonctionne sans eux.
 
 ### Retours sur les langues
 
-Une traduction vous semble fausse ou maladroite ? Laissez un commentaire sur CurseForge ou passez sur le [Discord](https://discord.com/invite/2WXxyC84NJ).
+Une traduction vous semble fausse ou maladroite ? Laissez un commentaire sur CurseForge ou passez sur le [Discord](https://discord.gg/SdFjskmcKp).
 
 ### Droits d'auteur
 
